@@ -1,3 +1,15 @@
-node_modules
-dist
+dist/
+deploy_versions/
+.temp/
+.rn_temp/
+node_modules/
+.DS_Store
 .swc
+.idea
+
+# 自动生成的 CSS Variables 文件
+src/styles/css-vars.scss
+project.private.config.json
+
+*.zip
+*.rar
