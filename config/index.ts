@@ -2,7 +2,7 @@
  * @Author: bbibinbings
  * @Date: 2025-12-16 09:34:46
  * @LastEditors: bbibinbings
- * @LastEditTime: 2025-12-16 11:07:40
+ * @LastEditTime: 2025-12-16 11:34:30
  * @FilePath: /taro-app/config/index.ts
  * @Description:
  */
@@ -35,7 +35,24 @@ export default defineConfig<"vite">(async (merge, { command, mode }) => {
     },
     sourceRoot: "src", // 源码目录
     outputRoot: "dist", // 编译输出目录
-    plugins: ["@tarojs/plugin-generator", "@tarojs/plugin-http"], // 插件列表
+    // 插件列表
+    plugins: [
+      "@tarojs/plugin-generator",
+      "@tarojs/plugin-http",
+      [
+        "taro-plugin-compiler-optimization",
+        {
+          closeScssCache: false // 默认开启cache-loader缓存scss策略,若想关闭该策略改为true
+        }
+      ],
+      [
+        "tarojs-plugin-generator",
+        {
+          css: "sass",
+          cssModules: "page"
+        }
+      ]
+    ],
     defineConstants: {}, // 全局常量定义
     copy: {
       patterns: [], // 需要拷贝的文件模式
