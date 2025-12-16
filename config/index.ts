@@ -1,88 +1,129 @@
-import { defineConfig, type UserConfigExport } from '@tarojs/cli'
+/*
+ * @Author: bbibinbings
+ * @Date: 2025-12-16 09:34:46
+ * @LastEditors: bbibinbings
+ * @LastEditTime: 2025-12-16 11:07:40
+ * @FilePath: /taro-app/config/index.ts
+ * @Description:
+ */
+// 引入 Taro CLI 的配置定义方法和类型
+import { defineConfig, type UserConfigExport } from "@tarojs/cli"
+// 引入 Node.js 的 path 模块，用于路径处理
+import path from "path"
+// 引入开发环境配置
+import devConfig from "./dev"
+// 引入生产环境配置
+import prodConfig from "./prod"
 
-import devConfig from './dev'
-import prodConfig from './prod'
+// 参考文档：https://taro-docs.jd.com/docs/next/config#defineconfig-辅助函数
+// 导出默认配置，使用 defineConfig 包裹，支持类型推断和智能提示
+export default defineConfig<"vite">(async (merge, { command, mode }) => {
+  // 打印当前模式（开发/生产）
+  console.log(mode, "模式")
 
-// https://taro-docs.jd.com/docs/next/config#defineconfig-辅助函数
-export default defineConfig<'vite'>(async (merge, { command, mode }) => {
-  const baseConfig: UserConfigExport<'vite'> = {
-    projectName: 'taro-app',
-    date: '2025-12-12',
-    designWidth: 750,
+  // 基础配置对象，适用于所有环境
+  const baseConfig: UserConfigExport<"vite"> = {
+    projectName: "taro-app", // 项目名称
+    date: "2025-12-12", // 项目创建日期
+    designWidth: 750, // 设计稿宽度，影响 px 转换
     deviceRatio: {
+      // 不同设备宽度对应的比例
       640: 2.34 / 2,
       750: 1,
       375: 2,
       828: 1.81 / 2
     },
-    sourceRoot: 'src',
-    outputRoot: 'dist',
-    plugins: [
-      "@tarojs/plugin-generator"
-    ],
-    defineConstants: {
-    },
+    sourceRoot: "src", // 源码目录
+    outputRoot: "dist", // 编译输出目录
+    plugins: ["@tarojs/plugin-generator", "@tarojs/plugin-http"], // 插件列表
+    defineConstants: {}, // 全局常量定义
     copy: {
-      patterns: [
-      ],
-      options: {
+      patterns: [], // 需要拷贝的文件模式
+      options: {} // 拷贝配置项
+    },
+    framework: "react", // 使用的前端框架
+    compiler: "vite", // 编译工具
+    alias: {
+      // 路径别名配置
+      "@": path.resolve(__dirname, "../src"),
+      "@api": path.resolve(__dirname, "../src/api"),
+      "@utils": path.resolve(__dirname, "../src/utils") // 工具函数目录别名
+    },
+
+    esbuild: {
+      // esbuild 配置：开发环境不压缩，生产环境压缩
+      minify: {
+        enable: process.env.NODE_ENV === "production", // 仅生产环境启用压缩
+        config: {
+          target: "es5" // 确保产物为 ES5 兼容
+        }
       }
     },
-    framework: 'react',
-    compiler: 'vite',
+    // sass
+    sass: {
+      resource: ["src/styles/base.scss"],
+      projectDirectory: path.resolve(__dirname, "..")
+    },
+    // 小程序端专属配置
     mini: {
       postcss: {
         pxtransform: {
-          enable: true,
-          config: {
-
-          }
-        },
-        cssModules: {
-          enable: false, // 默认为 false，如需使用 css modules 功能，则设为 true
-          config: {
-            namingPattern: 'module', // 转换模式，取值为 global/module
-            generateScopedName: '[name]__[local]___[hash:base64:5]'
-          }
-        }
-      },
-    },
-    h5: {
-      publicPath: '/',
-      staticDirectory: 'static',
-
-      miniCssExtractPluginOption: {
-        ignoreOrder: true,
-        filename: 'css/[name].[hash].css',
-        chunkFilename: 'css/[name].[chunkhash].css'
-      },
-      postcss: {
-        autoprefixer: {
-          enable: true,
+          enable: true, // 启用 px 单位转换
           config: {}
         },
         cssModules: {
           enable: false, // 默认为 false，如需使用 css modules 功能，则设为 true
           config: {
-            namingPattern: 'module', // 转换模式，取值为 global/module
-            generateScopedName: '[name]__[local]___[hash:base64:5]'
+            namingPattern: "module", // 转换模式，取值为 global/module
+            generateScopedName: "[name]__[local]___[hash:base64:5]" // 生成的类名格式
           }
         }
-      },
+      }
     },
-    rn: {
-      appName: 'taroDemo',
+    // H5 端专属配置
+    h5: {
+      publicPath: "./", // 公共路径
+      staticDirectory: "static", // 静态资源目录
+      devServer: {
+        port: 8080
+      },
+      router: {
+        mode: "hash" // 或者是 'browser'
+      },
+      miniCssExtractPluginOption: {
+        ignoreOrder: true, // 忽略 CSS 顺序警告
+        filename: "css/[name].[hash].css", // 输出的 CSS 文件名
+        chunkFilename: "css/[name].[chunkhash].css" // 分包 CSS 文件名
+      },
       postcss: {
+        autoprefixer: {
+          enable: true, // 启用自动添加前缀
+          config: {}
+        },
         cssModules: {
           enable: false, // 默认为 false，如需使用 css modules 功能，则设为 true
+          config: {
+            namingPattern: "module", // 转换模式，取值为 global/module
+            generateScopedName: "[name]__[local]___[hash:base64:5]" // 生成的类名格式
+          }
+        }
+      }
+    },
+    // React Native 端专属配置
+    rn: {
+      appName: "taroDemo", // 应用名称
+      postcss: {
+        cssModules: {
+          enable: false // 默认为 false，如需使用 css modules 功能，则设为 true
         }
       }
     }
   }
 
+  // 设置 browserslist 环境变量，影响兼容性配置
   process.env.BROWSERSLIST_ENV = process.env.NODE_ENV
 
-  if (process.env.NODE_ENV === 'development') {
+  if (process.env.NODE_ENV === "development") {
     // 本地开发构建配置（不混淆压缩）
     return merge({}, baseConfig, devConfig)
   }
