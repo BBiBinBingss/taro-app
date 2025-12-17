@@ -2,7 +2,7 @@
  * @Author: bbibinbings
  * @Date: 2025-12-16 09:34:46
  * @LastEditors: bbibinbings
- * @LastEditTime: 2025-12-16 11:34:30
+ * @LastEditTime: 2025-12-17 10:28:12
  * @FilePath: /taro-app/config/index.ts
  * @Description:
  */
@@ -83,6 +83,10 @@ export default defineConfig<"vite">(async (merge, { command, mode }) => {
     },
     // 小程序端专属配置
     mini: {
+      optimizeMainPackage: {
+        enable: true, // 启用小程序包优化
+        exclude: [path.resolve(__dirname, "../src/utils/moduleName.js"), module => module.resource?.indexOf("moduleName") >= 0]
+      },
       postcss: {
         pxtransform: {
           enable: true, // 启用 px 单位转换
