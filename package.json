@@ -69,6 +69,8 @@
     "react-dom": "^18.0.0",
     "react-redux": "^9.2.0",
     "redux": "^5.0.1",
+    "redux-logger": "^3.0.6",
+    "redux-thunk": "^3.1.0",
     "tarojs-plugin-generator": "^0.0.21"
   },
   "devDependencies": {
@@ -104,6 +106,6 @@
     "thread-loader": "^4.0.4",
     "ts-node": "^10.9.2",
     "typescript": "^5.4.5",
-    "vite": "^4.2.0"
+    "vite": "^4.5.14"
   }
 }
