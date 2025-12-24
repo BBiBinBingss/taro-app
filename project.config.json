@@ -2,14 +2,15 @@
   "miniprogramRoot": "./dist",
   "projectname": "taro-app",
   "description": "BBiBinBings",
-  "appid": "touristappid",
+  "appid": "wxf337c80fdef966cf",
   "setting": {
     "urlCheck": true,
-    "es6": false,
-    "enhance": false,
+    "es6": true,
+    "enhance": true,
     "compileHotReLoad": false,
     "postcss": false,
-    "minified": false
+    "minified": true
   },
-  "compileType": "miniprogram"
+  "compileType": "miniprogram",
+  "version": "0.0.1"
 }

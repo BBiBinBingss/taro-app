@@ -1,5 +1,5 @@
 export default defineAppConfig({
-  pages: ["pages/index"],
+  pages: ["pages/index/index"],
   subPackages: [],
   window: {
     backgroundTextStyle: "light",
