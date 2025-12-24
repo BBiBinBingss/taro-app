@@ -128,100 +128,216 @@
 
 分包按 `src/pages/subpackages/*`（兼容 `subPackages`）下的一级目录划分：
 
-```text
+````text
 src/pages/
   index/
     index.tsx
   subpackages/
-    mall/
-      home/
-        index.tsx
-      detail/
-        index.tsx
-```
+    # taro-app
 
-对应生成：
+    基于 **Taro 4 + React + Vite** 的多端应用脚手架（小程序 / H5 / RN 等）。
 
-- `subPackages[].root`：`pages/subpackages/mall`
-- `subPackages[].pages`：`["home/index", "detail/index"]`
+    **已集成**：路由自动生成（含分包）、交互式页面/组件生成、Redux（thunk + 开发 logger）、请求封装（axios + Taro.request）、别名配置、微信小程序一键打包上传脚本。
 
----
+    ---
 
-## 生成脚本命令
+    ## 环境要求
 
-### 1) 一键生成/刷新路由
+    - Node.js（建议使用团队统一版本；如无约定可先用 Node 18+）
+    - 包管理器：本项目默认使用 `pnpm`
+    - （可选）微信开发者工具：用于 `pnpm deploy:weapp` 上传/预览
 
-```zsh
-pnpm routes:gen
-```
+    ---
 
-### 2) 交互式生成（页面 / 组件 / 路由）
+    ## 快速开始
 
-```zsh
-pnpm gen
-```
+    安装依赖：
 
-- 生成页面：输入页面路径（相对 `src`），建议从 `pages/` 开始
-  - 主包页面示例：`pages/user/profile`
-  - 分包页面示例：`pages/subpackages/mall/home`
-- 生成组件：调用 Taro 的组件生成能力（`taro gen --component`）
-- 自动生成路由：生成/刷新 `src/routes.generated.ts`
+    ```zsh
+    pnpm i
+    ```
 
----
+    开发（微信小程序）：
 
-## TabBar 图标（资源与配置）
+    ```zsh
+    pnpm dev:weapp
+    ```
 
-本项目内置了一套 TabBar 图标目录（占位图标，可直接替换为你的真实图标），建议统一放在：
+    开发（H5）：
 
-- 图标目录：`src/assets/tabbar/`
-- 命名建议：`xxx.png` + `xxx-active.png`
+    ```zsh
+    pnpm dev:h5
+    ```
 
-### 图标替换
+    构建（微信小程序）：
 
-脚手架里提供的是“透明占位 PNG”，你只需要用同名文件替换即可（保持 `.png` 后缀与尺寸一致更省心）。
+    ```zsh
+    pnpm build:weapp
+    ```
 
-### TabBar 配置示例
+    ---
 
-当你的项目存在对应页面路由后（例如 `pages/index/index`、`pages/mine/index`），可以在 `src/app.config.ts` 里加上 `tabBar`：
+    ## 常用脚本
 
-```ts
-import routes from "./routes.generated"
+    | 命令 | 说明 |
+    | --- | --- |
+    | `pnpm gen` | 交互式生成：页面 / 组件 / 自动路由 |
+    | `pnpm routes:gen` | 仅生成/刷新路由文件 `src/routes.generated.ts` |
+    | `pnpm dev:weapp` | 小程序开发（watch） |
+    | `pnpm build:weapp` | 小程序构建 |
+    | `pnpm dev:h5` | H5 开发（watch） |
+    | `pnpm build:h5` | H5 构建 |
+    | `pnpm deploy:weapp` | 小程序一键打包 + 上传 + 生成体验版二维码 |
 
-export default defineAppConfig({
-  ...routes,
-  tabBar: {
-    list: [
-      {
-        pagePath: "pages/index/index",
-        text: "首页",
-        iconPath: "assets/tabbar/home.png",
-        selectedIconPath: "assets/tabbar/home-active.png"
-      },
-      {
-        pagePath: "pages/mine/index",
-        text: "我的",
-        iconPath: "assets/tabbar/mine.png",
-        selectedIconPath: "assets/tabbar/mine-active.png"
+    其他端构建/开发：`build:alipay`、`build:swan`、`build:tt`、`build:qq`、`build:jd`、`build:rn`、`build:harmony-hybrid`（对应也有 `dev:*` watch 命令）。
+
+    ---
+
+    ## 目录结构
+
+    ```text
+    src/
+      app.tsx                 应用入口（Provider 注入 store）
+      app.config.ts           应用配置（引入 routes.generated.ts）
+      routes.generated.ts     自动生成路由（勿手改）
+      pages/                  页面目录（脚本扫描生成 routes）
+        index/
+          index.tsx
+          index.config.ts
+          index.scss
+      components/             通用组件
+      api/                    接口封装（示例：demo.ts）
+      store/                  Redux store 与 reducers
+      utils/
+        request.ts            axios 实例与拦截器（配合 @tarojs/plugin-http）
+        index.ts              Taro.request/uploadFile/downloadFile 封装
+      styles/
+        base.scss             全局样式（在 `config/index.ts` 的 sass.resource 注入）
+    scripts/
+      gen.ts                  页面/组件生成 + 路由自动生成
+      mp-deploy.ts            微信小程序打包上传脚本
+    config/                   Taro 构建配置（Vite runner）
+    ```
+
+    ---
+
+    ## 路由自动生成（pages / subPackages）
+
+    路由由 `scripts/gen.ts` 扫描 `src/pages` 生成到 `src/routes.generated.ts`，并由 `src/app.config.ts` 注入：
+
+    ```ts
+    import routes from "./routes.generated"
+
+    export default defineAppConfig({
+      ...routes,
+      window: {
+        // ...
       }
-    ]
-  },
-  window: {
-    backgroundTextStyle: "light",
-    navigationBarBackgroundColor: "#fff",
-    navigationBarTitleText: "Taro App",
-    navigationBarTextStyle: "black"
-  }
-})
-```
+    })
+    ```
 
-注意：示例里的 `pagePath` 必须真实存在于 `routes.generated.ts` 生成的路由列表中。
+    ### 识别规则
 
----
+    - **页面目录**：任意目录内包含 `index.tsx`，该目录即视为一个页面
+      - 例：`src/pages/index/index.tsx` → 路由：`pages/index/index`
+    - **跳过目录**：任何名为 `components` 的目录会被跳过（不参与路由扫描）
 
-## 参考资料
+    ### 分包规则
 
-- [Taro 官方文档](https://taro-docs.jd.com/)
-- [Taro 插件市场](https://taro-ext.jd.com/)
-- [Vite 官方文档](https://vitejs.dev/)
+    分包支持以下目录：
 
-如需更多插件用法或工程化建议，欢迎查阅官方文档或留言交流。
+    - `src/pages/subpackages/<pkg>/**`
+    - `src/pages/subPackages/<pkg>/**`
+    - （兼容）`src/pages/packageX/**`
+
+    生成时会映射为：
+
+    - `subPackages[].root`：`pages/subpackages/<pkg>`（或对应 root）
+    - `subPackages[].pages`：去掉 root 后的相对页面路径（如 `home/index`）
+
+    ---
+
+    ## 生成器（页面 / 组件 / 路由）
+
+    运行：
+
+    ```zsh
+    pnpm gen
+    ```
+
+    - 生成页面：按提示选择 **主包** 或 **分包**，再输入页面目录（如 `order/detail`）
+      - 会创建：`index.tsx` / `index.scss` / `index.config.ts`
+      - 会自动刷新：`src/routes.generated.ts`
+    - 生成组件：实际调用 `taro gen --component <Name>`
+    - 自动生成路由：等同于 `pnpm routes:gen`
+
+    ---
+
+    ## 状态管理（Redux）
+
+    `src/app.tsx` 使用 `react-redux` 的 `Provider` 注入 `store`。
+
+    - `src/store/index.ts`：创建 store（thunk + 开发环境 logger + DevTools compose）
+    - `src/store/reducers/index.ts`：通过 `import.meta.glob` 自动聚合 `reducers/` 下的 reducer（新增文件无需手动注册）
+    - 示例页面：`src/pages/index/index.tsx`
+
+    ---
+
+    ## 请求封装
+
+    项目同时提供两套请求封装，按端能力选择：
+
+    - `src/utils/request.ts`：基于 `axios`（配合 `@tarojs/plugin-http`）
+    - `src/utils/index.ts`：基于 `Taro.request` / `uploadFile` / `downloadFile`
+
+    注意：`src/utils/request.ts` 的请求拦截器读取了 `localStorage`，更偏 H5 语义；如用于小程序端，建议按团队规范改为 `Taro.getStorageSync`/`Taro.setStorageSync`。
+
+    ---
+
+    ## 小程序一键打包上传（微信开发者工具 CLI）
+
+    命令：
+
+    ```zsh
+    pnpm deploy:weapp
+    ```
+
+    脚本行为（见 `scripts/mp-deploy.ts`）：
+
+    - 交互输入（或默认值）：`appid`、版本号 `version`、版本说明 `desc`
+    - 自动执行：`pnpm build:weapp`
+    - 调用微信开发者工具 CLI：`upload` 上传、`preview` 生成体验版二维码（终端输出）
+    - 会更新 `project.config.json` 中的 `appid` 与 `version`，并强制开启 `es6/enhance/minified`
+
+    ### 配置 `appid`（可选）
+
+    脚本会尝试读取项目根目录的 `.env.production`：
+
+    ```ini
+    TARO_APP_ID=你的appid
+    ```
+
+    如果未配置，会在命令行提示输入。
+
+    ### CLI 路径
+
+    macOS 默认使用：`/Applications/wechatwebdevtools.app/Contents/MacOS/cli`；若不存在会尝试使用环境变量中的 `cli`。
+
+    ---
+
+    ## 工程化配置（摘要）
+
+    - 构建：`config/index.ts` 使用 `defineConfig<"vite">`，编译器为 Vite
+    - 插件：`@tarojs/plugin-generator`、`@tarojs/plugin-http`、`taro-plugin-compiler-optimization`、`tarojs-plugin-generator`
+    - 别名：`@`、`@api`、`@utils`（见 `config/index.ts` 与 `tsconfig.json`）
+    - 全局样式：`src/styles/base.scss`
+
+    ---
+
+    ## 代码规范（当前仓库状态）
+
+    - ESLint：已配置（见 `.eslintrc.cjs`）
+    - Prettier：已配置（见 `.prettierrc`）
+    - Stylelint：已配置（见 `stylelint.config.mjs`）
+    - Husky / Commitlint：依赖与配置已安装（`husky`、`commitlint.config.mjs`），但当前 `.husky/` 目录仅包含 husky 内置的 `_/`，尚未放置项目级 hook（如 `pre-commit`、`commit-msg`）。如需启用，请按团队约定补充 hook 文件。
+````

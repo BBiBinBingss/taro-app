@@ -53,7 +53,12 @@ export default defineConfig<"vite">(async (merge, { command, mode }) => {
         }
       ]
     ],
-    defineConstants: {}, // 全局常量定义
+    // 全局常量定义（会在编译时做替换）
+    // 说明：Taro runtime 内部会直接引用 ENABLE_COOKIE；未注入会导致小程序端运行时报 ReferenceError。
+    // 如需启用 cookie 能力（处理 set-cookie / document.cookie），可改为 true。
+    defineConstants: {
+      ENABLE_COOKIE: JSON.stringify(false)
+    },
     copy: {
       patterns: [], // 需要拷贝的文件模式
       options: {} // 拷贝配置项
