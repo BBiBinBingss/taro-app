@@ -1,6 +1,7 @@
+import routes from "./routes.generated"
+
 export default defineAppConfig({
-  pages: ["pages/index/index"],
-  subPackages: [],
+  ...routes,
   window: {
     backgroundTextStyle: "light",
     navigationBarBackgroundColor: "#fff",

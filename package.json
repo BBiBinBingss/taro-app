@@ -12,7 +12,8 @@
   "scripts": {
     "prepare": "husky",
     "new": "taro new",
-    "gen": "ts-node scripts/gen.ts",
+    "gen": "ts-node --project tsconfig.scripts.json scripts/gen.ts",
+    "routes:gen": "ts-node --project tsconfig.scripts.json scripts/gen.ts --routes",
     "deploy:weapp": "ts-node --project tsconfig.scripts.json scripts/mp-deploy.ts",
     "dev:h5": "npm run build:h5 -- --watch",
     "build:h5": "taro build --type h5",
