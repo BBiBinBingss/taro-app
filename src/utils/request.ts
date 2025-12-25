@@ -15,10 +15,16 @@ import type { InternalAxiosRequestConfig } from "axios"
 import { API_BASE_URL } from "@/config"
 
 // 定义响应数据的通用结构
-interface ApiResponse<T = any> {
+export interface ApiResponse<T = any> {
   code: number
   message: string
   data: T
+}
+
+export type ApiError = {
+  code: number
+  message: string
+  data?: unknown
 }
 
 const request = axios.create({
@@ -53,12 +59,17 @@ request.interceptors.request.use(
 // 响应拦截器
 request.interceptors.response.use(
   (response: AxiosResponse<ApiResponse>) => {
-    const res = response.data
-    if (res.code !== 0) {
-      // 业务错误处理
-      // 可根据实际情况弹窗/提示
-      return Promise.reject(res)
+    const res: any = response.data
+
+    // 兼容：后端不按 { code, message, data } 返回时，直接透传
+    if (!res || typeof res !== "object" || !("code" in res)) {
+      return res as any
     }
+
+    if (res.code !== 0) {
+      return Promise.reject({ code: res.code, message: res.message || "请求失败", data: res.data } satisfies ApiError)
+    }
+
     return res.data
   },
   (error: AxiosError) => {
@@ -73,7 +84,7 @@ request.interceptors.response.use(
       msg = error.message
     }
     // 可根据实际情况弹窗/提示
-    return Promise.reject({ code: -1, message: msg })
+    return Promise.reject({ code: -1, message: msg } satisfies ApiError)
   }
 )
 
@@ -95,10 +106,26 @@ export function get<T = any>(url: string, params?: any, config?: AxiosRequestCon
 
 // POST 请求（表单）
 export function post<T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<T> {
+  const body = (() => {
+    if (!data) return data
+    if (typeof data === "string") return data
+    if (data instanceof URLSearchParams) return data
+    if (typeof FormData !== "undefined" && data instanceof FormData) return data
+    if (typeof data === "object") {
+      const params = new URLSearchParams()
+      Object.entries(data).forEach(([key, value]) => {
+        if (value === undefined || value === null) return
+        params.append(key, String(value))
+      })
+      return params
+    }
+    return data
+  })()
+
   return request({
     url,
     method: "POST",
-    data,
+    data: body,
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
       ...(config?.headers || {})

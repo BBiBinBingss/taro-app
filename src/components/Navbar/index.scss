@@ -1,0 +1,78 @@
+.navbar {
+  width: 100%;
+
+  &__placeholder {
+    width: 100%;
+  }
+
+  &__inner {
+    width: 100%;
+    box-sizing: border-box;
+    transition: background-color 200ms ease, color 200ms ease;
+
+    &--fixed {
+      @include fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+    }
+  }
+
+  &__content {
+    @include center(false, true);
+    box-sizing: border-box;
+    padding: 0 24rpx;
+  }
+
+  &__left,
+  &__right {
+    width: 176rpx;
+    min-width: 176rpx;
+    height: 100%;
+
+    @include center(false, true);
+  }
+
+  &__left {
+    justify-content: flex-start;
+  }
+
+  &__right {
+    justify-content: flex-end;
+  }
+
+  &__title {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+
+    @include center(false, true);
+
+    &--center {
+      justify-content: center;
+    }
+
+    &--left {
+      justify-content: flex-start;
+    }
+  }
+
+  &__titleText {
+    @include text(32rpx, 600, currentcolor);
+
+    line-height: 1;
+  }
+
+  &__rightText {
+    @include text(28rpx, normal, currentcolor);
+  }
+
+  &__back {
+    @include size(20rpx, 20rpx);
+
+    border-left: 4rpx solid currentcolor;
+    border-bottom: 4rpx solid currentcolor;
+    transform: rotate(45deg);
+  }
+}

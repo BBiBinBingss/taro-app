@@ -2,7 +2,7 @@
  * @Author: bbibinbings
  * @Date: 2025-12-12 16:40:33
  * @LastEditors: bbibinbings
- * @LastEditTime: 2025-12-25 09:33:52
+ * @LastEditTime: 2025-12-25 11:25:55
  * @FilePath: /taro-app/src/app.tsx
  * @Description:
  */
@@ -12,11 +12,13 @@ import { Provider } from "react-redux"
 import store from "./store/index"
 import { initRouterGuard } from "@/router"
 import { routerGuardConfig } from "@/router/config"
+import { checkMiniProgramUpdate } from "@/hooks/useMiniProgramUpdate"
 
 import "./app.scss"
 
 function App({ children }: PropsWithChildren<any>) {
   useLaunch(() => {
+    checkMiniProgramUpdate()
     initRouterGuard(routerGuardConfig)
   })
 

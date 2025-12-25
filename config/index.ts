@@ -2,7 +2,7 @@
  * @Author: bbibinbings
  * @Date: 2025-12-16 09:34:46
  * @LastEditors: bbibinbings
- * @LastEditTime: 2025-12-25 10:32:19
+ * @LastEditTime: 2025-12-25 11:33:03
  * @FilePath: /taro-app/config/index.ts
  * @Description:
  */
@@ -14,6 +14,7 @@ import path from "path"
 import devConfig from "./dev"
 // 引入生产环境配置
 import prodConfig from "./prod"
+// 跨域配置项
 import { h5ProxyList } from "./proxy"
 
 // 参考文档：https://taro-docs.jd.com/docs/next/config#defineconfig-辅助函数
@@ -101,6 +102,18 @@ export default defineConfig<"vite">(async (merge, { command, mode }) => {
     },
     // 小程序端专属配置
     mini: {
+      // 说明：Taro 文档建议在追求极致性能时，禁用模板中使用 XS（会提升运行性能，但可能增加包体积）
+      // https://docs.taro.zone/docs/optimized
+      experimental: {
+        useXsForTemplate: false
+      },
+      // 说明：降低 baseLevel 可提升更新性能，但会带来 flex 跨自定义组件失效等问题。
+      // 建议仅在明确遇到更新卡顿时，通过环境变量启用：TARO_MINI_BASE_LEVEL=8（或 4/16 等）
+      ...(process.env.TARO_MINI_BASE_LEVEL
+        ? {
+            baseLevel: Number(process.env.TARO_MINI_BASE_LEVEL)
+          }
+        : {}),
       optimizeMainPackage: {
         enable: true, // 启用小程序包优化
         exclude: [path.resolve(__dirname, "../src/utils/moduleName.js"), module => module.resource?.indexOf("moduleName") >= 0]

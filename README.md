@@ -6,6 +6,53 @@
 
 ---
 
+## 快速开始（推荐）
+
+### 环境要求
+
+- Node.js：建议 Node 18+（团队如有统一版本，以团队为准）
+- 包管理器：本项目默认使用 `pnpm`
+- 微信小程序开发：安装微信开发者工具
+
+### 安装依赖
+
+```zsh
+pnpm i
+```
+
+### 本地开发
+
+- 微信小程序：
+
+```zsh
+pnpm dev:weapp
+```
+
+- H5：
+
+```zsh
+pnpm dev:h5
+```
+
+### 构建产物
+
+- 微信小程序：
+
+```zsh
+pnpm build:weapp
+```
+
+- H5：
+
+```zsh
+pnpm build:h5
+```
+
+### 输出目录与导入方式
+
+- 构建输出目录：`dist/`（见 `config/index.ts` 的 `outputRoot`）
+- 微信开发者工具导入：推荐导入项目根目录（包含 `project.config.json`），工具会自动指向 `miniprogramRoot: ./dist`
+
 ## 插件总览
 
 | 插件名                            | 主要作用                         | 典型用法/说明                                               |
@@ -94,6 +141,8 @@
   - `mini`、`h5`、`rn` 分别配置小程序、H5、React Native 端特性。
 - **样式支持**：
   - 全局引入 `src/styles/base.scss`，支持 sass 预处理。
+- **内置组件**：
+  - `src/components/Navbar`：对齐 wot-ui `Navbar` 的常用 props/插槽/事件（`title/leftText/rightText/leftArrow/fixed/placeholder/safeAreaInsetTop` 等）。
 - **esbuild 优化**：
   - 生产环境自动压缩，目标产物为 ES5 兼容。
 - **PostCSS 配置**：
@@ -101,32 +150,57 @@
 
 ---
 
+## 组件：Navbar
+
+基础用法：
+
+```tsx
+import Taro from "@tarojs/taro"
+import { Navbar } from "@/components"
+;<Navbar title="标题" leftText="返回" leftArrow onClickLeft={() => Taro.navigateBack()} />
+```
+
+使用插槽（React 通过 props 传入节点）：
+
+```tsx
+import { Text } from "@tarojs/components"
+import { Navbar } from "@/components"
+;<Navbar titleSlot={<Text>自定义标题</Text>} right={<Text>按钮</Text>} onClickRight={() => {}} />
+```
+
 ## 推荐开发流程
 
-1. 使用 `taro gen` 快速生成页面/组件骨架。
-2. 在 `src/utils/request.ts` 统一封装 axios，结合 @tarojs/plugin-http。
-3. 按需调整 config/index.ts 插件与多端配置。
+1. 使用 `pnpm gen` 交互式生成页面/组件骨架，并自动维护路由。
+2. 在 `src/utils/request.ts` 统一封装 axios，结合 `@tarojs/plugin-http`。
+3. 按需调整 `config/index.ts`（构建配置）与 `config/proxy.ts`（H5 代理）。
 4. 利用路径别名、全局样式等提升开发效率。
 
----
+## 使用说明（项目约定）
 
-## 自动路由生成（pages / subPackages）
+### 代码生成（页面 / 组件 / 路由）
 
-本项目路由由脚本自动扫描 `src/pages` 生成，并在 `src/app.config.ts` 中引用（你只管建页面，路由交给脚本）。
+- 交互式生成（推荐）：
 
-- 路由输出文件：`src/routes.generated.ts`（自动生成，请勿手改）
-- 路由入口配置：`src/app.config.ts`（`import routes from "./routes.generated"` 并 `...routes`）
+```zsh
+pnpm gen
+```
 
-### 生成规则
+- 仅生成/刷新路由文件（适合 CI 或手动刷新）：
 
-- 识别规则：任何包含 `index.tsx` 的目录会被当作“页面目录”
-  - 例如：`src/pages/index/index.tsx` → 路由：`pages/index/index`
-- 跳过规则：任何名为 `components` 的目录都会被跳过（不参与路由扫描）
-- 生成内容：仅生成 `pages` 与 `subPackages`（不会覆盖你在 `app.config.ts` 中手写的 `window/tabBar/permission` 等配置）
+```zsh
+pnpm routes:gen
+```
+
+生成结果：
+
+- 路由表：`src/routes.generated.ts`（自动生成，请勿手改）
+- 路由鉴权元数据：`src/routes.meta.generated.ts`（自动生成，请勿手改）
+
+> 路由会被 `src/app.config.ts` 引入并合并到 Taro 的 `pages/subPackages` 配置中。
 
 ### 分包目录规范
 
-分包按 `src/pages/subpackages/*`（兼容 `subPackages`）下的一级目录划分：
+分包按 `src/pages/subpackages/<pkg>/...`（兼容 `subPackages`）下的一级目录划分：
 
 ```text
 src/pages/
@@ -142,42 +216,6 @@ src/pages/
 
 ---
 
-## 环境要求
-
-- Node.js（建议使用团队统一版本；如无约定可先用 Node 18+）
-- 包管理器：本项目默认使用 `pnpm`
-- （可选）微信开发者工具：用于 `pnpm deploy:weapp` 上传/预览
-
----
-
-## 快速开始
-
-安装依赖：
-
-```zsh
-pnpm i
-```
-
-开发（微信小程序）：
-
-```zsh
-pnpm dev:weapp
-```
-
-开发（H5）：
-
-```zsh
-pnpm dev:h5
-```
-
-构建（微信小程序）：
-
-```zsh
-pnpm build:weapp
-```
-
----
-
 ## 常用脚本
 
 | 命令                | 说明                                                                  |
@@ -189,6 +227,8 @@ pnpm build:weapp
 | `pnpm dev:h5`       | H5 开发（watch）                                                      |
 | `pnpm build:h5`     | H5 构建                                                               |
 | `pnpm deploy:weapp` | 小程序一键打包 + 上传 + 生成体验版二维码                              |
+
+补充：仓库还内置其它平台脚本（如 `pnpm dev:alipay` / `pnpm build:alipay`、`pnpm dev:rn` / `pnpm build:rn` 等），详见 `package.json` 的 `scripts`。
 
 ---
 
@@ -332,6 +372,14 @@ Taro runtime 内部会引用 `ENABLE_COOKIE`。
 pnpm deploy:weapp
 ```
 
+前置要求：
+
+- 已安装微信开发者工具（macOS 默认路径一般为 `/Applications/wechatwebdevtools.app`）
+- 如你的微信开发者工具不在默认路径：请确保命令 `cli` 可在终端直接执行（加入 `PATH`）
+- 脚本会交互询问 `appid/version/desc`，并自动更新 `project.config.json` 后再上传
+
+可选：脚本会尝试读取 `.env.production` 中的 `TARO_APP_ID` 作为默认 appid（未提供则以交互输入为准）。
+
 脚本行为（见 `scripts/mp-deploy.ts`）：
 
 - 交互输入（或默认值）：`appid`、版本号 `version`、版本说明 `desc`
@@ -346,6 +394,25 @@ pnpm deploy:weapp
 - 插件：`@tarojs/plugin-generator`、`@tarojs/plugin-http`、`taro-plugin-compiler-optimization`、`tarojs-plugin-generator`
 - 别名：`@`、`@api`、`@utils`（见 `config/index.ts` 与 `tsconfig.json`）
 - 全局样式：`src/styles/base.scss`
+
+### 环境变量与开关
+
+- 接口域名：
+  - 开发环境：`config/dev.ts` 的 `env.API_BASE_URL` 默认为 `"/api"`（配合 H5 代理）
+  - 生产环境：`config/prod.ts` 的 `env.API_BASE_URL`（请替换为你的真实域名）
+- 小程序性能开关：`TARO_MINI_BASE_LEVEL`（在终端设置，如 `TARO_MINI_BASE_LEVEL=8 pnpm dev:weapp`）
+- Cookie 能力：
+  - 运行时读取：`process.env.ENABLE_COOKIE`（由 `config/dev.ts` / `config/prod.ts` 的 `env.ENABLE_COOKIE` 注入）
+  - 运行时常量：`ENABLE_COOKIE`（由 `config/index.ts` 的 `defineConstants` 注入；如需覆盖，可在启动/构建时设置环境变量 `ENABLE_COOKIE=true`）
+
+---
+
+## 常见问题（FAQ）
+
+- H5 请求跨域：确认 `config/dev.ts` 的 `API_BASE_URL` 为 `"/api"`，并在 `config/proxy.ts` 正确配置 `target`
+- 小程序无法预览/报 ES 语法问题：确认微信开发者工具里已开启增强编译/代码压缩（脚本会写入 `project.config.json`）
+- `pnpm deploy:weapp` 提示找不到 CLI：确认微信开发者工具安装路径，或将 `cli` 命令加入 `PATH`
+- 路由没更新：运行 `pnpm routes:gen`，并确认页面目录包含 `index.tsx`（目录名为 `components` 会被跳过）
 
 ---
 
