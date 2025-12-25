@@ -5,7 +5,14 @@ export const pages: string[] = [
   "pages/index/index"
 ]
 
-export const subPackages: { root: string; pages: string[] }[] = []
+export const subPackages: { root: string; pages: string[] }[] = [
+  {
+    "root": "pages/subpackages/login",
+    "pages": [
+      "login/index"
+    ]
+  }
+]
 
 export default {
   pages,

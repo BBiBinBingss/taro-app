@@ -18,9 +18,21 @@ interface SubPackage {
   pages: string[]
 }
 
+type RouteAuth = "public" | "protected"
+
+type PageRouteInfo = {
+  /** 形如：pages/index/index、pages/subpackages/login/login/index */
+  route: string
+  /** 页面目录相对 src/pages 的路径（不含 pages/ 前缀） */
+  pageDirRel: string
+  /** 页面 index.config.ts 的绝对路径 */
+  configPath: string
+}
+
 type RouteGenResult = {
   mainPages: string[]
   subPackages: SubPackage[]
+  routes: PageRouteInfo[]
 }
 
 /* ========= utils ========= */
@@ -190,6 +202,7 @@ function genRoutesFromPages(): RouteGenResult {
 
   const mainPages: string[] = []
   const subPackageMap: Map<string, Set<string>> = new Map()
+  const routes: PageRouteInfo[] = []
   const subPackagesDirNames = new Set(["subpackages", "subPackages"])
 
   for (const pageDirRel of pageDirs) {
@@ -197,6 +210,8 @@ function genRoutesFromPages(): RouteGenResult {
     const top = segments[0] ?? ""
 
     const entryInDir = pageDirRel ? `${pageDirRel}/index` : "index"
+
+    const configPath = path.join(pagesDir, pageDirRel, "index.config.ts")
 
     // 新规则：pages/subpackages/<pkg>/** 作为分包
     if (subPackagesDirNames.has(top)) {
@@ -208,6 +223,12 @@ function genRoutesFromPages(): RouteGenResult {
       const subEntry = subDirRel ? `${subDirRel}/index` : "index"
       if (!subPackageMap.has(root)) subPackageMap.set(root, new Set())
       subPackageMap.get(root)!.add(subEntry)
+
+      routes.push({
+        route: `pages/${top}/${pkgName}/${subEntry}`,
+        pageDirRel,
+        configPath
+      })
       continue
     }
 
@@ -218,10 +239,23 @@ function genRoutesFromPages(): RouteGenResult {
       const subEntry = subDirRel ? `${subDirRel}/index` : "index"
       if (!subPackageMap.has(root)) subPackageMap.set(root, new Set())
       subPackageMap.get(root)!.add(subEntry)
+
+      routes.push({
+        route: `pages/${root}/${subEntry}`,
+        pageDirRel,
+        configPath
+      })
       continue
     }
 
-    mainPages.push(`pages/${entryInDir}`)
+    const route = `pages/${entryInDir}`
+    mainPages.push(route)
+
+    routes.push({
+      route,
+      pageDirRel,
+      configPath
+    })
   }
 
   mainPages.sort()
@@ -232,12 +266,62 @@ function genRoutesFromPages(): RouteGenResult {
       pages: Array.from(pagesSet).sort()
     }))
 
-  return { mainPages, subPackages }
+  return { mainPages, subPackages, routes }
+}
+
+function readRouteAuthFromPageConfig(configPath: string): RouteAuth | undefined {
+  if (!fs.existsSync(configPath)) return
+  let content = ""
+  try {
+    content = fs.readFileSync(configPath, "utf8")
+  } catch {
+    return
+  }
+
+  // 仅解析简单声明：export const routeMeta = { auth: "public" | "protected" }
+  const m = content.match(/\bauth\s*:\s*["'](public|protected)["']/)
+  return (m?.[1] as RouteAuth | undefined) ?? undefined
+}
+
+function writeRoutesMetaGeneratedFile(routes: PageRouteInfo[]): void {
+  const metaPath = path.resolve(process.cwd(), "src/routes.meta.generated.ts")
+
+  const whiteList: string[] = []
+  const protectedList: string[] = []
+
+  for (const r of routes) {
+    const auth = readRouteAuthFromPageConfig(r.configPath)
+    if (auth === "public") whiteList.push(r.route)
+    if (auth === "protected") protectedList.push(r.route)
+  }
+
+  whiteList.sort()
+  protectedList.sort()
+
+  const content = `/* eslint-disable */
+// 此文件由 scripts/gen.ts 自动生成，请勿手动修改。
+
+export const whiteList: string[] = ${JSON.stringify(whiteList, null, 2)}
+
+export const protectedList: string[] = ${JSON.stringify(protectedList, null, 2)}
+
+export default {
+  whiteList,
+  protectedList
+}
+`
+
+  try {
+    fs.writeFileSync(metaPath, content)
+    console.log("\n✅ 已生成 src/routes.meta.generated.ts（whiteList/protectedList）\n")
+  } catch (err) {
+    console.error("❌ 写入 routes.meta.generated.ts 失败:", err)
+  }
 }
 
 function writeRoutesGeneratedFile(): void {
   const routesPath = path.resolve(process.cwd(), "src/routes.generated.ts")
-  const { mainPages, subPackages } = genRoutesFromPages()
+  const { mainPages, subPackages, routes } = genRoutesFromPages()
 
   const content = `/* eslint-disable */
 // 此文件由 scripts/gen.ts 自动生成，请勿手动修改。
@@ -258,6 +342,9 @@ export default {
   } catch (err) {
     console.error("❌ 写入 routes.generated.ts 失败:", err)
   }
+
+  // 同步生成路由鉴权元数据
+  writeRoutesMetaGeneratedFile(routes)
 }
 
 function hasArg(name: string): boolean {
