@@ -2,7 +2,7 @@
  * @Author: bbibinbings
  * @Date: 2025-12-16 09:34:46
  * @LastEditors: bbibinbings
- * @LastEditTime: 2025-12-17 10:28:12
+ * @LastEditTime: 2025-12-25 10:32:19
  * @FilePath: /taro-app/config/index.ts
  * @Description:
  */
@@ -14,12 +14,25 @@ import path from "path"
 import devConfig from "./dev"
 // 引入生产环境配置
 import prodConfig from "./prod"
+import { h5ProxyList } from "./proxy"
 
 // 参考文档：https://taro-docs.jd.com/docs/next/config#defineconfig-辅助函数
 // 导出默认配置，使用 defineConfig 包裹，支持类型推断和智能提示
 export default defineConfig<"vite">(async (merge, { command, mode }) => {
   // 打印当前模式（开发/生产）
   console.log(mode, "模式")
+
+  // 避免未使用变量告警（部分 IDE/TS 规则会提示）
+  void command
+
+  const h5Proxy = h5ProxyList.reduce<Record<string, any>>((acc, item) => {
+    acc[item.prefix] = {
+      target: item.target,
+      changeOrigin: item.changeOrigin ?? true,
+      secure: item.secure ?? false
+    }
+    return acc
+  }, {})
 
   // 基础配置对象，适用于所有环境
   const baseConfig: UserConfigExport<"vite"> = {
@@ -57,7 +70,7 @@ export default defineConfig<"vite">(async (merge, { command, mode }) => {
     // 说明：Taro runtime 内部会直接引用 ENABLE_COOKIE；未注入会导致小程序端运行时报 ReferenceError。
     // 如需启用 cookie 能力（处理 set-cookie / document.cookie），可改为 true。
     defineConstants: {
-      ENABLE_COOKIE: JSON.stringify(false)
+      ENABLE_COOKIE: process.env.ENABLE_COOKIE || JSON.stringify(false)
     },
     copy: {
       patterns: [], // 需要拷贝的文件模式
@@ -111,7 +124,9 @@ export default defineConfig<"vite">(async (merge, { command, mode }) => {
       publicPath: "./", // 公共路径
       staticDirectory: "static", // 静态资源目录
       devServer: {
-        port: 8080
+        port: 8080,
+        // H5 开发跨域：本地用 /api 代理到测试域名
+        proxy: h5Proxy
       },
       router: {
         mode: "hash" // 或者是 'browser'

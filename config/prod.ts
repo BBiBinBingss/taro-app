@@ -10,7 +10,11 @@ import type { UserConfigExport } from "@tarojs/cli"
 
 export default {
   env: {
-    NODE_ENV: '"production"'
+    NODE_ENV: '"production"',
+    // 接口域名（会注入到运行时代码的 process.env.API_BASE_URL）
+    API_BASE_URL: '"https://api.example.com"',
+    // 如有需要启用 cookie 能力：改为 "true"
+    ENABLE_COOKIE: '"false"'
   },
   mini: {},
   h5: {

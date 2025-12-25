@@ -301,7 +301,26 @@ pnpm routes:gen
 - `src/utils/request.ts`：基于 `axios`（配合 `@tarojs/plugin-http`）
 - `src/utils/index.ts`：基于 `Taro.request` / `uploadFile` / `downloadFile`
 
-注意：`src/utils/request.ts` 的请求拦截器读取了 `localStorage`，更偏 H5 语义；如用于小程序端，建议按团队规范改为 `Taro.getStorageSync`/`Taro.setStorageSync`。
+### axios（`src/utils/request.ts`）说明
+
+- **baseURL 来源**：从运行时配置 `src/config/index.ts` 的 `API_BASE_URL` 读取（实际值由 `config/dev.ts`、`config/prod.ts` 的 `env.API_BASE_URL` 注入）。
+- **token 来源**：请求拦截器优先使用 `Taro.getStorageSync('token')`，在 H5 环境下会兜底读取 `localStorage`。
+
+### H5 开发跨域（推荐）
+
+开发 H5 时建议走代理：
+
+- `config/dev.ts`：`env.API_BASE_URL` 设为 `"/api"`（让前端请求使用相对路径）
+- `config/index.ts`：`h5.devServer.proxy` 配置 `/api -> 测试域名`（由 devServer 转发，浏览器不跨域）
+
+代理规则在 `config/index.ts` 里用数组方式维护：`h5ProxyList`，需要多条代理就继续往数组里加。
+
+### Cookie 能力开关（可选）
+
+Taro runtime 内部会引用 `ENABLE_COOKIE`。
+
+- 默认关闭：`config/dev.ts`、`config/prod.ts` 的 `env.ENABLE_COOKIE` 为 `"false"`
+- 如需启用：把 `env.ENABLE_COOKIE` 改为 `"true"`
 
 ---
 

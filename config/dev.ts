@@ -10,7 +10,12 @@ import type { UserConfigExport } from "@tarojs/cli"
 
 export default {
   env: {
-    NODE_ENV: '"development"'
+    NODE_ENV: '"development"',
+    // 接口域名（会注入到运行时代码的 process.env.API_BASE_URL）
+    // H5 开发建议用 /api 走 devServer.proxy，避免跨域
+    API_BASE_URL: '"/api"',
+    // 如有需要启用 cookie 能力：改为 "true"
+    ENABLE_COOKIE: '"false"'
   },
   mini: {},
   h5: {}

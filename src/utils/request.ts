@@ -7,9 +7,12 @@
  * @Description:
  */
 
+import Taro from "@tarojs/taro"
 import axios, { AxiosRequestConfig, AxiosResponse, AxiosError } from "axios"
 // 请求拦截器
 import type { InternalAxiosRequestConfig } from "axios"
+
+import { API_BASE_URL } from "@/config"
 
 // 定义响应数据的通用结构
 interface ApiResponse<T = any> {
@@ -19,7 +22,7 @@ interface ApiResponse<T = any> {
 }
 
 const request = axios.create({
-  baseURL: "", // 可根据环境变量动态设置
+  baseURL: API_BASE_URL, // 从运行时配置读取
   timeout: 10000,
   headers: {
     "Content-Type": "application/json"
@@ -29,7 +32,13 @@ const request = axios.create({
 request.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     // 可在此处添加 token
-    const token = localStorage.getItem("token")
+    const token = (() => {
+      try {
+        return Taro.getStorageSync("token")
+      } catch {
+        return typeof localStorage !== "undefined" ? localStorage.getItem("token") : ""
+      }
+    })()
     if (token && config.headers) {
       config.headers["Authorization"] = `Bearer ${token}`
     }
@@ -56,7 +65,8 @@ request.interceptors.response.use(
     // 网络/服务器错误处理
     let msg = ""
     if (error.response) {
-      msg = error.response.data?.message || error.response.statusText
+      const data = error.response.data as any
+      msg = data?.message || error.response.statusText
     } else if (error.request) {
       msg = "无响应，请检查网络"
     } else {
