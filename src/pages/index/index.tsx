@@ -37,8 +37,6 @@ export default function Index() {
         title="首页"
         titleAlign={titleAlign}
         leftArrow
-        backgroundColor="#000000"
-        color="#ffffff"
         onClickLeft={() => {
           Taro.showToast({ title: "点击了返回", icon: "none" })
         }}

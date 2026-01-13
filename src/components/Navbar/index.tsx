@@ -2,7 +2,7 @@
  * @Author: bbibinbings
  * @Date: 2025-12-25 11:42:52
  * @LastEditors: bbibinbings
- * @LastEditTime: 2025-12-25 15:33:03
+ * @LastEditTime: 2026-01-13 16:30:52
  * @FilePath: /taro-app/src/components/Navbar/index.tsx
  * @Description:
  */
@@ -33,7 +33,7 @@ export default function Navbar(props: NavbarProps) {
     right,
     onClickRight,
     backgroundColor = "transparent",
-    color = "#ffffff",
+    color = "#000",
     changeOnScroll = true,
     scrollThreshold = 10,
     scrolledBackgroundColor = "#ffffff",
