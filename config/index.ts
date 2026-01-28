@@ -17,6 +17,9 @@ import prodConfig from "./prod"
 // 跨域配置项
 import { h5ProxyList } from "./proxy"
 
+process.env.SASS_QUIET_DEPS = process.env.SASS_QUIET_DEPS || "true"
+process.env.SASS_SILENCE_DEPRECATIONS = process.env.SASS_SILENCE_DEPRECATIONS || "import,global-builtin,legacy-js-api"
+
 // 参考文档：https://taro-docs.jd.com/docs/next/config#defineconfig-辅助函数
 // 导出默认配置，使用 defineConfig 包裹，支持类型推断和智能提示
 export default defineConfig<"vite">(async (merge, { command, mode }) => {
@@ -95,10 +98,29 @@ export default defineConfig<"vite">(async (merge, { command, mode }) => {
         }
       }
     },
+    vite: {
+      css: {
+        preprocessorOptions: {
+          scss: {
+            api: "modern",
+            quietDeps: true,
+            silenceDeprecations: ["import", "global-builtin"],
+            logger: {
+              warn(message, options) {
+                if (options.deprecation) return
+                console.warn(message)
+              }
+            }
+          }
+        }
+      }
+    },
     // sass
     sass: {
       resource: ["src/styles/base.scss"],
-      projectDirectory: path.resolve(__dirname, "..")
+      projectDirectory: path.resolve(__dirname, ".."),
+      quietDeps: true,
+      silenceDeprecations: ["import"]
     },
     // 小程序端专属配置
     mini: {

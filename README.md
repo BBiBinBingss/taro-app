@@ -31,22 +31,22 @@ pnpm dev:weapp
 - H5：
 
 ```zsh
-pnpm dev:h5
+
 ```
 
 ### 构建产物
 
-- 微信小程序：
+- 全局接入 `taro-ui`（样式入口已优化，详见下方 taro-ui 样式自动化说明）。
 
-```zsh
 pnpm build:weapp
-```
+
+````
 
 - H5：
 
 ```zsh
 pnpm build:h5
-```
+````
 
 ### 输出目录与导入方式
 
@@ -62,13 +62,10 @@ pnpm build:h5
 | taro-plugin-compiler-optimization | 编译性能优化                     | 缓存 scss、加速构建                                         |
 | tarojs-plugin-generator           | 代码生成器（同上，支持更多定制） | 支持 sass/cssModules 等参数                                 |
 
----
-
 ## 1. @tarojs/plugin-generator
 
 - **功能**：通过命令行一键生成页面、组件、模板代码，极大提升开发效率。
 - **常用命令**：
-
   - 生成页面：
 
     ```sh
@@ -142,7 +139,9 @@ pnpm build:h5
 - **样式支持**：
   - 全局引入 `src/styles/base.scss`，支持 sass 预处理。
 - **内置组件**：
-  - `src/components/Navbar`：对齐 wot-ui `Navbar` 的常用 props/插槽/事件（`title/leftText/rightText/leftArrow/fixed/placeholder/safeAreaInsetTop` 等）。
+  - `src/components/Navbar`：对齐 Taro UI `NavBar` 的常用 props/插槽/事件（`title/leftText/rightText/leftArrow/fixed/placeholder/safeAreaInsetTop` 等）。
+- **UI 组件库**：
+  - 全局接入 `taro-ui`（样式入口：`src/app.scss`）。
 - **esbuild 优化**：
   - 生产环境自动压缩，目标产物为 ES5 兼容。
 - **PostCSS 配置**：

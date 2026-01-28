@@ -2,7 +2,7 @@
  * @Author: bbibinbings
  * @Date: 2025-12-25 11:42:52
  * @LastEditors: bbibinbings
- * @LastEditTime: 2026-01-13 16:30:52
+ * @LastEditTime: 2026-01-28 09:50:16
  * @FilePath: /taro-app/src/components/Navbar/index.tsx
  * @Description:
  */
@@ -87,6 +87,9 @@ export default function Navbar(props: NavbarProps) {
   /** 右侧是否有可展示内容（决定是否绑定点击事件） */
   const showRight = Boolean(right) || Boolean(rightText)
 
+  // 左侧是否展示（决定是否渲染返回箭头）
+  const showLeft = showLeftArrow
+
   /**
    * 是否存在“上一页可返回”。
    * 小程序端通常用页面栈长度判断；在无法获取时兜底为 false。
@@ -158,11 +161,10 @@ export default function Navbar(props: NavbarProps) {
 
   return (
     <View className="navbar">
-      {/* fixed + placeholder：渲染占位撑开高度，避免内容被 fixed 导航遮挡 */}
       {fixed && placeholder ? <View className="navbar__placeholder" style={{ height: `${totalHeight}px` }} /> : null}
 
       <View
-        className={`navbar__inner ${fixed ? "navbar__inner--fixed" : ""}`}
+        className={`navbar__inner navbar__inner--${titleAlign} ${fixed ? "navbar__inner--fixed" : ""}`}
         style={{
           height: `${totalHeight}px`,
           paddingTop: `${statusBarHeight}px`,
@@ -170,21 +172,36 @@ export default function Navbar(props: NavbarProps) {
           color: resolvedColor
         }}
       >
-        <View className="navbar__content" style={{ height: `${DEFAULT_BAR_HEIGHT_PX}px` }}>
-          <View className="navbar__left" onClick={showLeftArrow ? handleLeftClick : undefined}>
-            {showLeftArrow ? <View className="navbar__back" /> : null}
+        {/* 左侧区域：返回箭头或自定义内容（保持与右侧对称的结构） */}
+        {showLeft ? (
+          <View
+            className="navbar__left"
+            style={{ height: `${DEFAULT_BAR_HEIGHT_PX}px`, top: `${statusBarHeight}px` }}
+            onClick={handleLeftClick}
+          >
+            <Text className="navbar__leftArrow">{"←"}</Text>
           </View>
+        ) : null}
 
-          <View className={`navbar__title navbar__title--${titleAlign}`}>
-            <Text className="navbar__titleText" numberOfLines={1}>
-              {title}
-            </Text>
+        {/* 中间标题区域：支持居中或左对齐，由 class `navbar__inner--center/left` 控制 */}
+        {title ? (
+          <View
+            className="at-nav-bar__title"
+            style={{ height: `${DEFAULT_BAR_HEIGHT_PX}px`, lineHeight: `${DEFAULT_BAR_HEIGHT_PX}px`, color: resolvedColor }}
+          >
+            <Text className="navbar__titleText">{title}</Text>
           </View>
+        ) : null}
 
-          <View className="navbar__right" onClick={showRight ? onClickRight : undefined}>
+        {showRight ? (
+          <View
+            className="navbar__right"
+            style={{ height: `${DEFAULT_BAR_HEIGHT_PX}px`, top: `${statusBarHeight}px` }}
+            onClick={onClickRight}
+          >
             {right ? right : rightText ? <Text className="navbar__rightText">{rightText}</Text> : null}
           </View>
-        </View>
+        ) : null}
       </View>
     </View>
   )

@@ -3,6 +3,7 @@
 }
 
 .index__panel {
+  /* 面板内边距：使用基础样式间距可替换为变量或 mixin */
   padding: 12px;
 }
 
@@ -22,10 +23,12 @@
 }
 
 .index__scroll {
+  /* 列表容器：为滚动提供内边距 */
   padding: 0 12px 24px;
 }
 
 .index__line {
   display: block;
   padding: 10px 0;
+  border-bottom: 1rpx solid rgb(0 0 0 / 4%);
 }

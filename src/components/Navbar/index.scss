@@ -8,10 +8,14 @@
   &__inner {
     width: 100%;
     box-sizing: border-box;
-    transition: background-color 200ms ease, color 200ms ease;
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
+    position: relative;
 
     &--fixed {
       @include fixed;
+
       top: 0;
       left: 0;
       right: 0;
@@ -19,60 +23,54 @@
     }
   }
 
-  &__content {
-    @include center(false, true);
-    box-sizing: border-box;
-    padding: 0 24rpx;
-  }
-
-  &__left,
   &__right {
-    width: 176rpx;
-    min-width: 176rpx;
-    height: 100%;
-
-    @include center(false, true);
+    position: absolute;
+    right: 24rpx;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 120rpx;
   }
 
   &__left {
+    position: absolute;
+    left: 24rpx;
+    display: flex;
+    align-items: center;
     justify-content: flex-start;
+    min-width: 120rpx;
   }
 
-  &__right {
-    justify-content: flex-end;
+  &__leftArrow {
+    @include text(30rpx, normal, currentcolor);
   }
 
-  &__title {
-    flex: 1;
-    min-width: 0;
-    height: 100%;
-
-    @include center(false, true);
-
-    &--center {
-      justify-content: center;
-    }
-
-    &--left {
-      justify-content: flex-start;
-    }
+  .at-nav-bar__title {
+    /* 标题区域：默认占据剩余空间，文本由内层控制对齐 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 140rpx; /* 预留左右空间，避免被左右按钮遮挡 */
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
   }
 
-  &__titleText {
-    @include text(32rpx, 600, currentcolor);
-
-    line-height: 1;
+  .navbar__titleText {
+    @include text(32rpx, bold, currentcolor);
   }
 
   &__rightText {
     @include text(28rpx, normal, currentcolor);
   }
 
-  &__back {
-    @include size(20rpx, 20rpx);
+  &__inner--left .at-nav-bar__title {
+    text-align: left;
+  }
 
-    border-left: 4rpx solid currentcolor;
-    border-bottom: 4rpx solid currentcolor;
-    transform: rotate(45deg);
+  &__inner--center .at-nav-bar__title {
+    text-align: center;
   }
 }

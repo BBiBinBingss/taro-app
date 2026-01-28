@@ -2,7 +2,7 @@
  * @Author: bbibinbings
  * @Date: 2025-12-12 16:40:33
  * @LastEditors: bbibinbings
- * @LastEditTime: 2025-12-25 11:25:55
+ * @LastEditTime: 2026-01-28 10:19:20
  * @FilePath: /taro-app/src/app.tsx
  * @Description:
  */
@@ -13,7 +13,7 @@ import store from "./store/index"
 import { initRouterGuard } from "@/router"
 import { routerGuardConfig } from "@/router/config"
 import { checkMiniProgramUpdate } from "@/hooks/useMiniProgramUpdate"
-
+import "./styles/taro-ui.css"
 import "./app.scss"
 
 function App({ children }: PropsWithChildren<any>) {
