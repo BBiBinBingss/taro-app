@@ -5,8 +5,7 @@
  */
 
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux"
-import type { AppDispatch } from "./index"
-import type { RootState } from "./types"
+import type { AppDispatch, RootState } from "@/types"
 
 /**
  * 带类型的 dispatch

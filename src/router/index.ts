@@ -1,5 +1,5 @@
 import Taro from "@tarojs/taro"
-import type { NavigateMethod, RouterGuardConfig, ToOptions } from "./types"
+import type { NavigateMethod, RouterGuardConfig, ToOptions, InternalConfig } from "@/types"
 
 /**
  * 路由常量（页面路径）
@@ -10,12 +10,6 @@ import type { NavigateMethod, RouterGuardConfig, ToOptions } from "./types"
 export const ROUTES = {
   index: "pages/index/index"
 } as const
-
-type InternalConfig = Required<Pick<RouterGuardConfig, "requireAuthByDefault">> &
-  Pick<RouterGuardConfig, "loginUrl" | "onUnauthed" | "isAuthed"> & {
-    whiteList: Set<string>
-    protectedList: Set<string>
-  }
 
 const defaultIsAuthed: NonNullable<RouterGuardConfig["isAuthed"]> = () => {
   // 默认登录态判断：
@@ -240,5 +234,3 @@ export const router = {
   /** 返回上一页 */
   back: (delta = 1) => Taro.navigateBack({ delta })
 }
-
-export type { RouterGuardConfig, ToOptions } from "./types"

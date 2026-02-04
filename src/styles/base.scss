@@ -126,25 +126,22 @@ $default-bg-url: "" !default;
 // 设置默认背景图片：支持传相对路径或不传（使用全局 $default-bg-url）
 // 示例：@include default-bg('avatar.png'); 或 @include default-bg();
 @mixin default-bg($img: "", $base-url: null) {
-  // 如果传入 $base-url 优先使用，否则使用全局 $default-bg-url
-  $base: if($base-url != null, $base-url, $default-bg-url);
-
+  $base: $base-url or $default-bg-url;
   @if $img == "" {
-    @if $base == "" {
-      // 没有任何可用的背景 URL，保持不设置
-    } @else {
+    @if $base != "" {
       background-image: url(#{$base});
     }
   } @else {
-    // 支持 base + img 拼接或直接 img（如果传入的是完整 url）
-    @if str-index($img, "http") == 1 or str-index($img, "/") == 1 {
+    // 检查是否为绝对路径
+    @if str-index($img, "://") or str-index($img, "/") == 1 or str-index($img, "data:") {
       background-image: url(#{$img});
     } @else if $base == "" {
       background-image: url(#{$img});
-    }
-
-    else {
-      background-image: url(#{$base}#{$img});
+    } @else {
+      // 智能拼接路径
+      // 使用 modern CSS 条件语法替代已弃用的 if() 函数，避免 Sass 警告
+      // 语法说明：if(<条件>: <值>; else: <值>)，Sass 会在编译时评估并输出对应字符串
+      background-image: url(#{$base}#{if(sass(str-slice($base, -1) != "/" and $img != "") : "/"; else: "")}#{$img});
     }
   }
 }

@@ -2,73 +2,133 @@
  * @Author: bbibinbings
  * @Date: 2025-12-12 16:40:33
  * @LastEditors: bbibinbings
- * @LastEditTime: 2026-01-28 09:49:37
+ * @LastEditTime: 2026-02-04 00:00:00
  * @FilePath: /taro-app/src/pages/index/index.tsx
- * @Description:
+ * @Description: 首页示例
  */
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 import { View, Text } from "@tarojs/components"
 import { useLoad } from "@tarojs/taro"
-import { AtButton } from "taro-ui"
+import { AtButton, AtCard } from "taro-ui"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { counterActions } from "@/store"
+import { useRequest, useToggle, useCountdown } from "@/hooks"
+import { getTodoList } from "@/api/demo"
+import Navbar from "@/components/Navbar"
 
 import "./index.scss"
 
 export default function Index() {
-  // Redux 分发函数（通过 hooks 连接 store）
+  // Redux
   const dispatch = useAppDispatch()
-  // 从全局 state 读取计数器值
   const count = useAppSelector(s => s.counter.value)
-  // 示例：控制导航标题对齐方式（传给 Navbar 的 titleAlign）
-  const [titleAlign, setTitleAlign] = useState<"center" | "left">("center")
 
+  // 切换状态
+  const { state: showDetails, toggle: toggleDetails } = useToggle(false)
+
+  // 倒计时
+  const { seconds, isRunning, start, pause, reset } = useCountdown(60, {
+    onEnd: () => console.log("倒计时结束")
+  })
+
+  // 数据请求
+  const {
+    data: todos,
+    loading,
+    error,
+    refresh
+  } = useRequest(getTodoList, {
+    manual: false,
+    onSuccess: data => {
+      console.log("请求成功:", data?.length)
+    }
+  })
+
+  // 模拟长列表
   const demoLines = useMemo(() => {
-    return Array.from({ length: 40 }).map((_, i) => `第 ${i + 1} 行：向下滑动查看导航栏变色`)
+    return Array.from({ length: 20 }).map((_, i) => `第 ${i + 1} 行内容`)
   }, [])
 
   useLoad(() => {
-    console.log("Page loaded.")
+    console.log("[Index] 页面加载")
   })
-
-  // 说明：此页面演示以下功能
-  // - 从 Redux 读取/修改状态
-  // - 切换标题对齐示例（可传给 Navbar 的 `titleAlign`）
-  // - 下方长列表用于触发页面滚动以观察 Navbar 的随滚动样式切换（如果在页面中使用了 changeOnScroll）
 
   return (
     <View className="index">
-      <View className="index__panel">
-        {/* 当前 Redux 计数器值演示 */}
-        <Text className="index__text">Redux count: {count}</Text>
+      {/* 导航栏 */}
+      <Navbar title="首页" fixed background="#ffffff" color="#333" />
 
-        <View className="index__row">
-          <AtButton className="index__btn" type="primary" onClick={() => dispatch(counterActions.decrement())}>
-            -1
-          </AtButton>
-          <AtButton className="index__btn" type="primary" onClick={() => dispatch(counterActions.increment())}>
-            +1
-          </AtButton>
-        </View>
+      <View className="index__content">
+        {/* Redux 示例 */}
+        <AtCard title="Redux 状态管理" extra="Redux">
+          <View className="index__section">
+            <Text className="index__text">当前计数: {count}</Text>
+            <View className="index__row">
+              <AtButton size="small" type="primary" onClick={() => dispatch(counterActions.decrement())}>
+                -1
+              </AtButton>
+              <AtButton size="small" type="primary" onClick={() => dispatch(counterActions.increment())}>
+                +1
+              </AtButton>
+              <AtButton size="small" type="secondary" onClick={() => dispatch(counterActions.reset())}>
+                重置
+              </AtButton>
+            </View>
+          </View>
+        </AtCard>
 
-        <View className="index__row">
-          <AtButton
-            className="index__btn"
-            type="secondary"
-            onClick={() => setTitleAlign(prev => (prev === "center" ? "left" : "center"))}
-          >
-            标题对齐：{titleAlign === "center" ? "居中" : "靠左"}
-          </AtButton>
-        </View>
-      </View>
+        {/* Hooks 示例 */}
+        <AtCard title="自定义 Hooks" extra="Hooks">
+          <View className="index__section">
+            <Text className="index__label">状态切换:</Text>
+            <View className="index__row">
+              <AtButton size="small" type="primary" onClick={toggleDetails}>
+                {showDetails ? "隐藏详情" : "显示详情"}
+              </AtButton>
+            </View>
+            {showDetails && <Text className="index__desc">这是通过 useToggle 控制的内容</Text>}
 
-      {/* 长列表演示：向下滚动观察 Navbar 颜色切换（如果使用 changeOnScroll） */}
-      <View className="index__scroll">
-        {demoLines.map(line => (
-          <Text key={line} className="index__line">
-            {line}
-          </Text>
-        ))}
+            <Text className="index__label">倒计时: {seconds}秒</Text>
+            <View className="index__row">
+              <AtButton size="small" type="primary" onClick={start} disabled={isRunning}>
+                开始
+              </AtButton>
+              <AtButton size="small" type="secondary" onClick={pause} disabled={!isRunning}>
+                暂停
+              </AtButton>
+              <AtButton size="small" onClick={reset}>
+                重置
+              </AtButton>
+            </View>
+          </View>
+        </AtCard>
+
+        {/* 数据请求示例 */}
+        <AtCard title="数据请求" extra="Request">
+          <View className="index__section">
+            {loading && <Text className="index__text">加载中...</Text>}
+            {error && <Text className="index__error">请求失败</Text>}
+            {todos && (
+              <View>
+                <Text className="index__text">Todo 总数: {todos.length}</Text>
+                <AtButton size="small" type="primary" onClick={refresh}>
+                  刷新
+                </AtButton>
+              </View>
+            )}
+          </View>
+        </AtCard>
+
+        {/* 滚动列表 */}
+        <AtCard title="滚动列表" extra="Scroll">
+          <View className="index__scroll">
+            {demoLines.map((line, index) => (
+              <Text key={index} className="index__line">
+                {line}
+              </Text>
+            ))}
+          </View>
+        </AtCard>
       </View>
     </View>
   )

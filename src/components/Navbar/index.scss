@@ -1,76 +1,81 @@
-.navbar {
-  width: 100%;
+/**
+ * Navbar 组件样式
+ * 支持多端适配(H5 + 小程序)
+ */
 
-  &__placeholder {
-    width: 100%;
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  position: relative;
+
+  /* CSS 变量 - 可通过 props 动态配置 */
+  --navbar-height: 88rpx; /* 导航栏主高度(不含安全区) */
+  --safe-area-top: env(safe-area-inset-top); /* 顶部安全区 */
+  --capsule-width: 120rpx; /* 胶囊宽度 */
+
+  /* 总高度 = 导航栏主高度 + 顶部安全区 */
+  height: calc(var(--navbar-height) + var(--safe-area-top));
+
+  /* 内部内容垂直居中,顶部留出安全区 */
+  padding-top: var(--safe-area-top);
+  padding-left: 24rpx;
+  padding-right: 24rpx;
+
+  /* 性能优化 */
+  will-change: transform;
+
+  &--fixed {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 1000;
   }
 
-  &__inner {
-    width: 100%;
-    box-sizing: border-box;
-    transition:
-      background-color 200ms ease,
-      color 200ms ease;
-    position: relative;
+  &__left,
+  &__right {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0; /* 防止被压缩 */
+    min-width: var(--capsule-width);
+    height: var(--navbar-height);
+  }
 
-    &--fixed {
-      @include fixed;
+  &__left {
+    justify-content: flex-start;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
 
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 1000;
+    &--hover {
+      opacity: 0.7;
+      transition: opacity 0.2s ease;
     }
   }
 
   &__right {
-    position: absolute;
-    right: 24rpx;
-    display: flex;
-    align-items: center;
     justify-content: flex-end;
-    min-width: 120rpx;
   }
 
-  &__left {
-    position: absolute;
-    left: 24rpx;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    min-width: 120rpx;
-  }
-
-  &__leftArrow {
-    @include text(30rpx, normal, currentcolor);
-  }
-
-  .at-nav-bar__title {
-    /* 标题区域：默认占据剩余空间，文本由内层控制对齐 */
+  &__title {
+    flex: 1 1 auto;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 100%;
-    box-sizing: border-box;
-    padding: 0 140rpx; /* 预留左右空间，避免被左右按钮遮挡 */
+    height: var(--navbar-height);
+    padding: 0 12rpx;
+    overflow: hidden;
+  }
+
+  &__title-text {
+    font-size: 32rpx;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
     text-overflow: ellipsis;
     overflow: hidden;
-    white-space: nowrap;
-  }
-
-  .navbar__titleText {
-    @include text(32rpx, bold, currentcolor);
-  }
-
-  &__rightText {
-    @include text(28rpx, normal, currentcolor);
-  }
-
-  &__inner--left .at-nav-bar__title {
-    text-align: left;
-  }
-
-  &__inner--center .at-nav-bar__title {
-    text-align: center;
+    max-width: 100%;
   }
 }

@@ -5,8 +5,7 @@
  */
 
 import { combineReducers, type Reducer } from "redux"
-
-type ReducerMap = Record<string, Reducer>
+import type { ReducerMap } from "@/types"
 
 function filenameToKey(p: string): string {
   const file = p.split("/").pop() ?? p

@@ -1,34 +1,66 @@
 .index {
   min-height: 100vh;
-}
+  background: #f5f5f5;
+  padding-top: 88rpx; // 导航栏高度
 
-.index__panel {
-  /* 面板内边距：使用基础样式间距可替换为变量或 mixin */
-  padding: 12px;
-}
+  &__content {
+    padding: 24rpx;
+  }
 
-.index__text {
-  display: block;
-  margin-bottom: 12px;
-}
+  &__section {
+    padding: 20rpx 0;
+  }
 
-.index__row {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 12px;
-}
+  &__label {
+    display: block;
+    font-size: 28rpx;
+    color: #333;
+    margin-bottom: 16rpx;
+  }
 
-.index__btn {
-  flex: 1;
-}
+  &__text {
+    display: block;
+    font-size: 32rpx;
+    color: #333;
+    margin-bottom: 20rpx;
+    text-align: center;
+  }
 
-.index__scroll {
-  /* 列表容器：为滚动提供内边距 */
-  padding: 0 12px 24px;
-}
+  &__desc {
+    display: block;
+    font-size: 24rpx;
+    color: #666;
+    margin-top: 16rpx;
+    padding: 16rpx;
+    background: #f0f0f0;
+    border-radius: 8rpx;
+  }
 
-.index__line {
-  display: block;
-  padding: 10px 0;
-  border-bottom: 1rpx solid rgb(0 0 0 / 4%);
+  &__error {
+    display: block;
+    font-size: 28rpx;
+    color: #ff0000;
+    text-align: center;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20rpx;
+    margin-top: 20rpx;
+  }
+
+  &__scroll {
+    max-height: 400rpx;
+    overflow-y: auto;
+  }
+
+  &__line {
+    display: block;
+    padding: 16rpx;
+    font-size: 28rpx;
+    color: #666;
+    border-bottom: 1px solid #eee;
+  }
 }

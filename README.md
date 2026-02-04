@@ -1,423 +1,625 @@
-# Taro 项目插件与配置详解
+# Taro App - 企业级多端应用框架
 
-本项目基于 Taro 4 + React + Vite，结合多种插件与工程化配置，支持多端开发（小程序、H5、RN）。
+![Taro](https://img.shields.io/badge/Taro-4.1.9-blue)
+![React](https://img.shields.io/badge/React-18.0-blue)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.4-blue)
+![License](https://img.shields.io/badge/License-MIT-green)
 
-如果你想要一个“开箱即用”的开发体验：页面/组件一键生成、路由自动维护、分包目录清晰，这份文档就是为此准备的。
+基于 **Taro 4 + React + Vite + Redux + TypeScript**，支持微信小程序、H5、RN 多端开发，提供完整的工程化配置、自动化脚本和企业级最佳实践。
 
 ---
 
-## 快速开始（推荐）
+## 🚀 快速开始
 
 ### 环境要求
 
-- Node.js：建议 Node 18+（团队如有统一版本，以团队为准）
-- 包管理器：本项目默认使用 `pnpm`
-- 微信小程序开发：安装微信开发者工具
+- **Node.js**: 18+ 版本
+- **包管理器**: pnpm（推荐）或 npm
+- **微信小程序**: 微信开发者工具
 
 ### 安装依赖
 
-```zsh
-pnpm i
+```bash
+pnpm install
+# 或
+npm install
 ```
 
-### 本地开发
+### 开发运行
 
-- 微信小程序：
-
-```zsh
-pnpm dev:weapp
+#### H5 开发
+```bash
+npm run dev:h5
 ```
+访问 http://localhost:10086
 
-- H5：
-
-```zsh
-
+#### 微信小程序开发
+```bash
+npm run dev:weapp
 ```
+用微信开发者工具打开 `dist` 目录
 
-### 构建产物
+### 生产构建
 
-- 全局接入 `taro-ui`（样式入口已优化，详见下方 taro-ui 样式自动化说明）。
+```bash
+# H5 构建
+npm run build:h5
 
-pnpm build:weapp
+# 微信小程序构建
+npm run build:weapp
 
-````
-
-- H5：
-
-```zsh
-pnpm build:h5
-````
-
-### 输出目录与导入方式
-
-- 构建输出目录：`dist/`（见 `config/index.ts` 的 `outputRoot`）
-- 微信开发者工具导入：推荐导入项目根目录（包含 `project.config.json`），工具会自动指向 `miniprogramRoot: ./dist`
-
-## 插件总览
-
-| 插件名                            | 主要作用                         | 典型用法/说明                                               |
-| --------------------------------- | -------------------------------- | ----------------------------------------------------------- |
-| @tarojs/plugin-generator          | 代码生成器，快速生成页面/组件    | `taro gen --page pages/demo`、`taro gen --component Button` |
-| @tarojs/plugin-http               | axios/http 支持，统一请求        | 直接在项目中用 axios 能力，无需额外配置                     |
-| taro-plugin-compiler-optimization | 编译性能优化                     | 缓存 scss、加速构建                                         |
-| tarojs-plugin-generator           | 代码生成器（同上，支持更多定制） | 支持 sass/cssModules 等参数                                 |
-
-## 1. @tarojs/plugin-generator
-
-- **功能**：通过命令行一键生成页面、组件、模板代码，极大提升开发效率。
-- **常用命令**：
-  - 生成页面：
-
-    ```sh
-    taro gen --page pages/demo
-    ```
-
-  - 生成组件：
-
-    ```sh
-    taro gen --component Button
-    ```
-
-- **高级用法**：可结合 `tarojs-plugin-generator` 配置生成风格（如 sass、cssModules）。
-- **文档**：[官方说明](https://taro-docs.jd.com/docs/next/config#defineconfig-辅助函数)
-
----
-
-## 2. @tarojs/plugin-http
-
-- **功能**：为 Taro 项目引入 axios/http 能力，便于统一管理 API 请求。
-- **用法**：
-  - 安装后自动生效，无需手动引入。
-  - 推荐在 `src/utils/request.ts` 进行 axios 二次封装，统一拦截、错误处理、上传下载等。
-- **进阶**：可结合 Taro 小程序云开发、H5 跨域等场景灵活配置。
-
----
-
-## 3. taro-plugin-compiler-optimization
-
-- **功能**：优化 Taro 编译性能，提升开发和构建速度。
-- **配置示例**：
-
-  ```js
-  ;[
-    "taro-plugin-compiler-optimization",
-    {
-      closeScssCache: false // 默认开启 scss 缓存，加速样式编译
-    }
-  ]
-  ```
-
-- **适用场景**：大型项目、样式文件较多时尤为明显。
-
----
-
-## 4. tarojs-plugin-generator
-
-- **功能**：同 @tarojs/plugin-generator，支持更多定制参数。
-- **配置示例**：
-
-  ```js
-  ;[
-    "tarojs-plugin-generator",
-    {
-      css: "sass", // 生成模板时使用 sass
-      cssModules: "page" // 页面级别使用 css modules
-    }
-  ]
-  ```
-
-- **进阶用法**：可自定义生成模板风格、目录结构等。
-
----
-
-## 其他工程化配置亮点
-
-- **路径别名**：
-  - `@` 指向 `src` 目录，`@api` 指向 `src/api`，`@utils` 指向 `src/utils`，便于模块引用。
-- **多端适配**：
-  - `mini`、`h5`、`rn` 分别配置小程序、H5、React Native 端特性。
-- **样式支持**：
-  - 全局引入 `src/styles/base.scss`，支持 sass 预处理。
-- **内置组件**：
-  - `src/components/Navbar`：对齐 Taro UI `NavBar` 的常用 props/插槽/事件（`title/leftText/rightText/leftArrow/fixed/placeholder/safeAreaInsetTop` 等）。
-- **UI 组件库**：
-  - 全局接入 `taro-ui`（样式入口：`src/app.scss`）。
-- **esbuild 优化**：
-  - 生产环境自动压缩，目标产物为 ES5 兼容。
-- **PostCSS 配置**：
-  - 自动前缀、css modules 支持，适配不同端样式需求。
-
----
-
-## 组件：Navbar
-
-基础用法：
-
-```tsx
-import Taro from "@tarojs/taro"
-import { Navbar } from "@/components"
-;<Navbar title="标题" leftText="返回" leftArrow onClickLeft={() => Taro.navigateBack()} />
-```
-
-使用插槽（React 通过 props 传入节点）：
-
-```tsx
-import { Text } from "@tarojs/components"
-import { Navbar } from "@/components"
-;<Navbar titleSlot={<Text>自定义标题</Text>} right={<Text>按钮</Text>} onClickRight={() => {}} />
-```
-
-## 推荐开发流程
-
-1. 使用 `pnpm gen` 交互式生成页面/组件骨架，并自动维护路由。
-2. 在 `src/utils/request.ts` 统一封装 axios，结合 `@tarojs/plugin-http`。
-3. 按需调整 `config/index.ts`（构建配置）与 `config/proxy.ts`（H5 代理）。
-4. 利用路径别名、全局样式等提升开发效率。
-
-## 使用说明（项目约定）
-
-### 代码生成（页面 / 组件 / 路由）
-
-- 交互式生成（推荐）：
-
-```zsh
-pnpm gen
-```
-
-- 仅生成/刷新路由文件（适合 CI 或手动刷新）：
-
-```zsh
-pnpm routes:gen
-```
-
-生成结果：
-
-- 路由表：`src/routes.generated.ts`（自动生成，请勿手改）
-- 路由鉴权元数据：`src/routes.meta.generated.ts`（自动生成，请勿手改）
-
-> 路由会被 `src/app.config.ts` 引入并合并到 Taro 的 `pages/subPackages` 配置中。
-
-### 分包目录规范
-
-分包按 `src/pages/subpackages/<pkg>/...`（兼容 `subPackages`）下的一级目录划分：
-
-```text
-src/pages/
-  index/
-    index.tsx
-    index.config.ts
-  subpackages/
-    login/
-      login/
-        index.tsx
-        index.config.ts
+# 其他平台
+npm run build:alipay
+npm run build:swan
 ```
 
 ---
 
-## 常用脚本
+## 📁 项目架构
 
-| 命令                | 说明                                                                  |
-| ------------------- | --------------------------------------------------------------------- |
-| `pnpm gen`          | 交互式生成：页面 / 组件 / 自动路由                                    |
-| `pnpm routes:gen`   | 生成/刷新 `src/routes.generated.ts` 与 `src/routes.meta.generated.ts` |
-| `pnpm dev:weapp`    | 小程序开发（watch）                                                   |
-| `pnpm build:weapp`  | 小程序构建                                                            |
-| `pnpm dev:h5`       | H5 开发（watch）                                                      |
-| `pnpm build:h5`     | H5 构建                                                               |
-| `pnpm deploy:weapp` | 小程序一键打包 + 上传 + 生成体验版二维码                              |
-
-补充：仓库还内置其它平台脚本（如 `pnpm dev:alipay` / `pnpm build:alipay`、`pnpm dev:rn` / `pnpm build:rn` 等），详见 `package.json` 的 `scripts`。
-
----
-
-## 目录结构
-
-```text
+```
 src/
-  app.tsx                    应用入口（Provider 注入 store + initRouterGuard）
-  app.config.ts              应用配置（引入 routes.generated.ts）
-  routes.generated.ts        自动生成路由（pages/subPackages，勿手改）
-  routes.meta.generated.ts   自动生成路由鉴权元数据（whiteList/protectedList，勿手改）
-  pages/                     页面目录（脚本扫描生成 routes）
-  router/
-    index.ts                 路由 API + 守卫（鉴权拦截）
-    config.ts                守卫配置（读取 routes.meta.generated.ts）
-    types.ts                 路由类型
-  store/                     Redux store 与 reducers
-  utils/
-    request.ts               axios 实例与拦截器（配合 @tarojs/plugin-http）
-    index.ts                 Taro.request/uploadFile/downloadFile 封装
-scripts/
-  gen.ts                     页面/组件生成 + 路由/鉴权元数据自动生成
-  mp-deploy.ts               微信小程序打包上传脚本
-config/                      Taro 构建配置（Vite runner）
+├── api/                        # API 接口层
+│   └── demo.ts                # 示例 API 定义
+├── assets/                     # 静态资源
+├── components/                 # 公共组件
+│   ├── Navbar/                # 导航栏组件
+│   └── ErrorBoundary/         # 错误边界组件
+├── config/                     # 配置文件
+│   └── index.ts               # 应用配置中心
+├── hooks/                      # 自定义 Hooks
+│   ├── index.ts               # Hooks 统一导出
+│   ├── useRequest.ts          # 数据请求 Hook
+│   ├── useToggle.ts           # 状态切换 Hook
+│   ├── useDebounce.ts         # 防抖 Hook
+│   ├── useCountdown.ts        # 倒计时 Hook
+│   └── useMiniProgramUpdate.ts # 小程序更新检查
+├── pages/                      # 页面
+│   ├── index/                 # 首页
+│   └── subpackages/           # 分包页面
+├── router/                     # 路由系统
+│   ├── index.ts               # 路由核心逻辑 + 守卫
+│   ├── config.ts              # 路由配置
+│   └── types.ts               # 路由类型定义
+├── store/                      # Redux 状态管理
+│   ├── index.ts               # Store 配置
+│   ├── hooks.ts               # Redux Hooks
+│   ├── types.ts               # 类型定义
+│   └── reducers/              # Reducers
+│       ├── index.ts           # Reducers 合并
+│       └── counter.ts         # Counter 示例模块
+├── styles/                     # 全局样式
+│   ├── base.scss              # 基础样式
+│   └── taro-ui.css            # Taro UI 样式
+├── utils/                      # 工具函数
+│   ├── index.ts               # 工具函数统一导出
+│   ├── common.ts              # 通用工具函数
+│   ├── request.ts             # HTTP 请求封装
+│   └── env.ts                 # 环境判断
+├── app.config.ts              # App 配置
+├── app.scss                   # App 样式
+└── app.tsx                    # App 入口
 ```
 
 ---
 
-## 路由自动生成（pages / subPackages）
+## 🎯 核心功能
 
-路由由 `scripts/gen.ts` 扫描 `src/pages` 生成：
+### 1. 配置管理
 
-- 路由表：`src/routes.generated.ts`
-- 路由鉴权元数据：`src/routes.meta.generated.ts`
+集中式配置管理，支持环境变量、API 配置、存储 Key、路由配置统一管理。
 
-手动刷新：
+```typescript
+// src/config/index.ts
+import { ENV, API_CONFIG, STORAGE_KEYS, ROUTER_CONFIG } from '@/config'
 
-```zsh
-pnpm routes:gen
+console.log(ENV.isDev)           // 是否开发环境
+console.log(API_CONFIG.baseURL)  // API 基础路径
+console.log(STORAGE_KEYS.TOKEN)  // 存储 Token 的键名
 ```
 
-识别规则：任意目录内包含 `index.tsx`，该目录即视为一个页面；任何名为 `components` 的目录会被跳过。
+### 2. 状态管理 (Redux)
 
----
+现代化的 Redux 架构，支持同步和异步 Action。
 
-## 路由鉴权（页面级 `routeMeta`）
+```typescript
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { counterActions, counterAsyncActions } from '@/store'
 
-### 1) 页面侧声明
+function MyComponent() {
+  const dispatch = useAppDispatch()
+  const count = useAppSelector(s => s.counter.value)
+  
+  return (
+    <View>
+      <Text>{count}</Text>
+      <Button onClick={() => dispatch(counterActions.increment())}>+1</Button>
+      <Button onClick={() => dispatch(counterAsyncActions.incrementAsync(1000))}>+1 (延迟)</Button>
+    </View>
+  )
+}
+```
 
-在页面的 `index.config.ts` 顶部增加：
+### 3. 网络请求
 
-```ts
+完善的 HTTP 请求封装，支持自动 Token 管理、Loading 处理、错误统一处理。
+
+```typescript
+import { get, post, postForm, upload, download } from '@/utils/request'
+import { useRequest } from '@/hooks'
+
+// 方式1: 直接调用
+const fetchData = async () => {
+  try {
+    const data = await get('/api/data')
+    console.log(data)
+  } catch (error) {
+    console.error(error)
+  }
+}
+
+// 方式2: 使用 Hook (推荐)
+function MyComponent() {
+  const { data, loading, error, refresh, run } = useRequest(
+    () => get('/api/data'),
+    {
+      manual: false,
+      onSuccess: (data) => console.log('成功', data),
+      onError: (err) => console.error('失败', err),
+      debounceWait: 300,      // 防抖
+      pollingInterval: 5000   // 轮询
+    }
+  )
+  
+  if (loading) return <Text>加载中...</Text>
+  if (error) return <Text>加载失败</Text>
+  
+  return (
+    <View>
+      <Text>{JSON.stringify(data)}</Text>
+      <Button onClick={() => refresh()}>刷新</Button>
+    </View>
+  )
+}
+```
+
+### 4. 路由系统
+
+支持路由守卫、鉴权拦截、参数拼接。
+
+```typescript
+import { router, ROUTES } from '@/router'
+
+// 普通跳转
+router.to(ROUTES.index, { params: { id: 1 } })
+
+// 其他跳转方式
+router.redirect('/pages/login/index')
+router.relaunch('/pages/home/index')
+router.tab('/pages/index/index')
+router.back()
+```
+
+**路由守卫配置** - 在页面 `index.config.ts` 中声明：
+
+```typescript
+// src/pages/user/index.config.ts
 export const routeMeta = {
-  auth: "public" as const
+  auth: "protected" as const  // 需要登录
 }
 
 export default definePageConfig({
-  navigationBarTitleText: "示例"
+  navigationBarTitleText: "用户页面"
 })
 ```
 
-- `auth: "public"`：白名单页面（无需登录）
-- `auth: "protected"`：需要登录页面
+### 5. 自定义 Hooks
 
-> 未声明 `routeMeta` 的页面不会进任何名单，最终是否需要登录由 `requireAuthByDefault` 决定。
-
-### 2) 生成名单
-
-运行：
-
-```zsh
-pnpm routes:gen
+#### useRequest - 数据请求
+```typescript
+const { data, loading, error, run, refresh, mutate } = useRequest(
+  () => get('/api/users'),
+  { manual: false }
+)
 ```
 
-会自动生成/刷新 `src/routes.meta.generated.ts`：
-
-- `whiteList: string[]`
-- `protectedList: string[]`
-
-### 3) 守卫判定逻辑
-
-守卫在 `src/router/index.ts`，判定优先级：
-
-1. `whiteList`：永远放行
-2. `protectedList`：永远鉴权
-3. 其它：走 `requireAuthByDefault`
-
-默认配置在 `src/router/config.ts`：
-
-- 自动读取 `routes.meta.generated.ts` 的 `whiteList/protectedList`
-- `loginUrl` 默认指向 `pages/subpackages/login/login/index`
-
-入口在 `src/app.tsx`：`initRouterGuard(routerGuardConfig)`。
-
----
-
-## 状态管理（Redux）
-
-`src/app.tsx` 使用 `react-redux` 的 `Provider` 注入 `store`。
-
-- `src/store/index.ts`：创建 store（thunk + 开发环境 logger + DevTools compose）
-- `src/store/reducers/index.ts`：通过 `import.meta.glob` 自动聚合 `reducers/` 下的 reducer（新增文件无需手动注册）
-
----
-
-## 请求封装
-
-项目同时提供两套请求封装，按端能力选择：
-
-- `src/utils/request.ts`：基于 `axios`（配合 `@tarojs/plugin-http`）
-- `src/utils/index.ts`：基于 `Taro.request` / `uploadFile` / `downloadFile`
-
-### axios（`src/utils/request.ts`）说明
-
-- **baseURL 来源**：从运行时配置 `src/config/index.ts` 的 `API_BASE_URL` 读取（实际值由 `config/dev.ts`、`config/prod.ts` 的 `env.API_BASE_URL` 注入）。
-- **token 来源**：请求拦截器优先使用 `Taro.getStorageSync('token')`，在 H5 环境下会兜底读取 `localStorage`。
-
-### H5 开发跨域（推荐）
-
-开发 H5 时建议走代理：
-
-- `config/dev.ts`：`env.API_BASE_URL` 设为 `"/api"`（让前端请求使用相对路径）
-- `config/index.ts`：`h5.devServer.proxy` 配置 `/api -> 测试域名`（由 devServer 转发，浏览器不跨域）
-
-代理规则在 `config/index.ts` 里用数组方式维护：`h5ProxyList`，需要多条代理就继续往数组里加。
-
-### Cookie 能力开关（可选）
-
-Taro runtime 内部会引用 `ENABLE_COOKIE`。
-
-- 默认关闭：`config/dev.ts`、`config/prod.ts` 的 `env.ENABLE_COOKIE` 为 `"false"`
-- 如需启用：把 `env.ENABLE_COOKIE` 改为 `"true"`
-
----
-
-## 小程序一键打包上传（微信开发者工具 CLI）
-
-命令：
-
-```zsh
-pnpm deploy:weapp
+#### useToggle - 状态切换
+```typescript
+const { state, toggle, setTrue, setFalse } = useToggle(false)
 ```
 
-前置要求：
+#### useDebounce - 防抖
+```typescript
+const debouncedValue = useDebounce(searchValue, 500)
+```
 
-- 已安装微信开发者工具（macOS 默认路径一般为 `/Applications/wechatwebdevtools.app`）
-- 如你的微信开发者工具不在默认路径：请确保命令 `cli` 可在终端直接执行（加入 `PATH`）
-- 脚本会交互询问 `appid/version/desc`，并自动更新 `project.config.json` 后再上传
+#### useCountdown - 倒计时
+```typescript
+const { seconds, isRunning, start, pause, reset } = useCountdown(60, {
+  onEnd: () => console.log('倒计时结束')
+})
+```
 
-可选：脚本会尝试读取 `.env.production` 中的 `TARO_APP_ID` 作为默认 appid（未提供则以交互输入为准）。
+### 6. 工具函数
 
-脚本行为（见 `scripts/mp-deploy.ts`）：
+40+ 实用工具函数覆盖常见场景：
 
-- 交互输入（或默认值）：`appid`、版本号 `version`、版本说明 `desc`
-- 自动执行：`pnpm build:weapp`
-- 调用微信开发者工具 CLI：`upload` 上传、`preview` 生成体验版二维码（终端输出）
+```typescript
+import { 
+  debounce, throttle, deepClone, formatDate,
+  formatNumber, maskPhone, setStorage, getStorage,
+  copyToClipboard, sleep, unique, isEmpty
+} from '@/utils'
+
+// 防抖
+const handleSearch = debounce((keyword) => {
+  console.log('搜索:', keyword)
+}, 500)
+
+// 日期格式化
+const date = formatDate(new Date(), 'YYYY-MM-DD HH:mm:ss')
+
+// 存储(支持过期时间)
+setStorage('key', { data: 'value' }, 3600) // 1小时后过期
+const data = getStorage('key')
+
+// 数字格式化
+const num = formatNumber(1234567.89, 2) // "1,234,567.89"
+```
+
+### 7. 错误边界
+
+React 错误捕获、友好的错误 UI、支持自定义处理。
+
+```typescript
+import ErrorBoundary from '@/components/ErrorBoundary'
+
+<ErrorBoundary 
+  onError={(error, info) => {
+    // 上报错误到监控平台
+    console.error(error, info)
+  }}
+>
+  <YourComponent />
+</ErrorBoundary>
+```
+
+### 8. Navbar 组件
+
+优化的导航栏组件，支持固定定位、安全区适配、自定义返回。
+
+```typescript
+import Navbar from '@/components/Navbar'
+
+<Navbar
+  title="页面标题"
+  fixed={true}
+  background="#fff"
+  color="#333"
+  showBack={true}
+  onBack={() => Taro.navigateBack()}
+  right={<View>自定义内容</View>}
+/>
+```
 
 ---
 
-## 工程化配置（摘要）
+## 📚 开发指南
 
-- 构建：`config/index.ts` 使用 `defineConfig<"vite">`，编译器为 Vite
-- 插件：`@tarojs/plugin-generator`、`@tarojs/plugin-http`、`taro-plugin-compiler-optimization`、`tarojs-plugin-generator`
-- 别名：`@`、`@api`、`@utils`（见 `config/index.ts` 与 `tsconfig.json`）
-- 全局样式：`src/styles/base.scss`
+### 新增页面
 
-### 环境变量与开关
+```bash
+# 交互式生成页面
+npm run gen
 
-- 接口域名：
-  - 开发环境：`config/dev.ts` 的 `env.API_BASE_URL` 默认为 `"/api"`（配合 H5 代理）
-  - 生产环境：`config/prod.ts` 的 `env.API_BASE_URL`（请替换为你的真实域名）
-- 小程序性能开关：`TARO_MINI_BASE_LEVEL`（在终端设置，如 `TARO_MINI_BASE_LEVEL=8 pnpm dev:weapp`）
-- Cookie 能力：
-  - 运行时读取：`process.env.ENABLE_COOKIE`（由 `config/dev.ts` / `config/prod.ts` 的 `env.ENABLE_COOKIE` 注入）
-  - 运行时常量：`ENABLE_COOKIE`（由 `config/index.ts` 的 `defineConstants` 注入；如需覆盖，可在启动/构建时设置环境变量 `ENABLE_COOKIE=true`）
+# 或手动创建
+mkdir -p src/pages/user
+touch src/pages/user/index.tsx
+touch src/pages/user/index.scss
+touch src/pages/user/index.config.ts
+
+# 生成路由
+npm run routes:gen
+```
+
+### 新增 API
+
+```typescript
+// src/api/user.ts
+import { get, post } from '@/utils/request'
+
+export interface User {
+  id: number
+  name: string
+  email: string
+}
+
+/**
+ * 获取用户列表
+ */
+export const getUserList = () => {
+  return get<User[]>('/api/users')
+}
+
+/**
+ * 创建用户
+ */
+export const createUser = (data: Partial<User>) => {
+  return post<User>('/api/users', data)
+}
+```
+
+### 新增 Redux 模块
+
+```typescript
+// src/store/reducers/user.ts
+import type { UserState } from '../types'
+
+const initialState: UserState = {
+  userInfo: null,
+  isLogin: false
+}
+
+export default function userReducer(state = initialState, action) {
+  switch (action.type) {
+    case 'user/setUserInfo':
+      return { ...state, userInfo: action.payload }
+    case 'user/setIsLogin':
+      return { ...state, isLogin: action.payload }
+    default:
+      return state
+  }
+}
+
+export const userActions = {
+  setUserInfo: (userInfo) => ({ 
+    type: 'user/setUserInfo', 
+    payload: userInfo 
+  }),
+  setIsLogin: (isLogin) => ({ 
+    type: 'user/setIsLogin', 
+    payload: isLogin 
+  })
+}
+```
+
+### 新增 Hook
+
+```typescript
+// src/hooks/useAuth.ts
+import { useState, useEffect } from 'react'
+import { getStorage } from '@/utils'
+import { STORAGE_KEYS } from '@/config'
+
+export function useAuth() {
+  const [isLogin, setIsLogin] = useState(false)
+  const [user, setUser] = useState(null)
+  
+  useEffect(() => {
+    const token = getStorage(STORAGE_KEYS.TOKEN)
+    const userInfo = getStorage(STORAGE_KEYS.USER_INFO)
+    setIsLogin(!!token)
+    setUser(userInfo)
+  }, [])
+  
+  return { isLogin, user }
+}
+```
 
 ---
 
-## 常见问题（FAQ）
+## 🔧 工程化配置
 
-- H5 请求跨域：确认 `config/dev.ts` 的 `API_BASE_URL` 为 `"/api"`，并在 `config/proxy.ts` 正确配置 `target`
-- 小程序无法预览/报 ES 语法问题：确认微信开发者工具里已开启增强编译/代码压缩（脚本会写入 `project.config.json`）
-- `pnpm deploy:weapp` 提示找不到 CLI：确认微信开发者工具安装路径，或将 `cli` 命令加入 `PATH`
-- 路由没更新：运行 `pnpm routes:gen`，并确认页面目录包含 `index.tsx`（目录名为 `components` 会被跳过）
+### 环境配置
+
+```typescript
+// config/dev.ts - 开发环境
+export default defineConfig({
+  env: {
+    API_BASE_URL: '/api'  // H5 代理地址
+  }
+})
+
+// config/prod.ts - 生产环境
+export default defineConfig({
+  env: {
+    API_BASE_URL: 'https://api.example.com'  // 真实 API 地址
+  }
+})
+```
+
+### 应用配置
+
+```typescript
+// src/config/index.ts
+export const API_CONFIG = {
+  baseURL: process.env.API_BASE_URL || '',
+  timeout: 10000
+}
+
+export const STORAGE_KEYS = {
+  TOKEN: 'token',
+  USER_INFO: 'userInfo'
+}
+
+export const ROUTER_CONFIG = {
+  LOGIN_PATH: 'pages/subpackages/login/login/index',
+  HOME_PATH: 'pages/index/index'
+}
+```
+
+### H5 跨域代理
+
+```typescript
+// config/index.ts
+const h5ProxyList = [
+  {
+    source: '/api',
+    target: 'https://dev-api.example.com'
+  }
+]
+```
+
+### 路径别名
+
+```json
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"],
+      "@api": ["./src/api"],
+      "@components": ["./src/components"],
+      "@utils": ["./src/utils"]
+    }
+  }
+}
+```
 
 ---
 
-## 代码规范（当前仓库状态）
+## 📦 可用脚本
 
-- ESLint：已配置（见 `.eslintrc.cjs`）
-- Prettier：已配置（见 `.prettierrc`）
-- Stylelint：已配置（见 `stylelint.config.mjs`）
-- Husky / Commitlint：依赖与配置已安装（`husky`、`commitlint.config.mjs`），但当前 `.husky/` 目录仅包含 husky 内置的 `_/`，尚未放置项目级 hook（如 `pre-commit`、`commit-msg`）。如需启用，请按团队约定补充 hook 文件。
+| 命令 | 说明 |
+|------|------|
+| `npm run gen` | 交互式生成页面/组件/路由 |
+| `npm run routes:gen` | 生成/刷新路由文件 |
+| `npm run dev:h5` | H5 开发模式 |
+| `npm run dev:weapp` | 微信小程序开发模式 |
+| `npm run build:h5` | H5 构建 |
+| `npm run build:weapp` | 微信小程序构建 |
+| `npm run deploy:weapp` | 小程序打包上传 |
+
+---
+
+## 🎨 最佳实践
+
+### 代码规范
+
+- ✅ 使用 TypeScript 严格模式获得完整类型提示
+- ✅ 遵循 ESLint 规范（已配置 `.eslintrc.cjs`）
+- ✅ 使用 Prettier 统一代码风格（已配置 `.prettierrc`）
+- ✅ 使用 Husky + Lint-staged 自动检查提交代码
+
+### 性能优化
+
+- ✅ 使用 `memo` 避免不必要的重渲染
+- ✅ 使用 `useMemo` 和 `useCallback` 缓存计算和函数
+- ✅ 懒加载路由和组件
+- ✅ 合理使用 Redux 状态，避免过度使用
+
+### 错误处理
+
+- ✅ 统一的请求错误拦截和处理
+- ✅ 使用错误边界保护组件树
+- ✅ 友好的错误提示给用户
+- ✅ 错误日志上报到监控平台
+
+### 代码组织
+
+- ✅ 功能模块化，单一职责
+- ✅ 关注点分离（容器组件 vs 展示组件）
+- ✅ 可复用性优先
+- ✅ 清晰的代码注释和文档
+
+---
+
+## �� 常见问题
+
+### H5 请求跨域
+
+**问题**: H5 开发时请求被 CORS 阻止
+
+**解决方案**:
+1. 确认 `config/dev.ts` 的 `API_BASE_URL` 为 `/api`
+2. 在 `config/index.ts` 的 `h5ProxyList` 配置正确的代理地址
+3. 重启开发服务器
+
+### 小程序无法预览
+
+**问题**: 微信开发者工具打开后显示白屏或错误
+
+**解决方案**:
+1. 确认 `dist` 目录存在
+2. 在微信开发者工具中启用"增强编译"
+3. 清除编译缓存重试
+
+### 路由没有自动生成
+
+**问题**: 新增页面后路由没有更新
+
+**解决方案**:
+1. 确认页面目录包含 `index.tsx`
+2. 运行 `npm run routes:gen` 刷新路由
+3. 注意 `components` 目录会被跳过
+
+### Redux 状态未更新
+
+**问题**: dispatch 后状态没有变化
+
+**解决方案**:
+1. 确认 reducer 正确返回新状态（不要直接修改）
+2. 检查 action type 是否正确
+3. 使用 Redux DevTools 调试状态变化
+
+---
+
+## 📚 相关资源
+
+- [Taro 官方文档](https://taro-docs.jd.com/)
+- [React 官方文档](https://react.dev/)
+- [Redux 官方文档](https://redux.js.org/)
+- [TypeScript 官方文档](https://www.typescriptlang.org/)
+- [Taro UI 组件库](https://taro-ui.jd.com/)
+
+---
+
+## 📝 项目依赖
+
+### 核心依赖
+
+- `@tarojs/taro`: ^4.1.9 - Taro 框架核心
+- `react`: ^18.0.0 - React 框架
+- `react-redux`: ^9.2.0 - React Redux 绑定
+- `redux`: ^5.0.1 - Redux 状态管理
+- `redux-thunk`: ^3.1.0 - 异步 Action 支持
+- `axios`: ^1.13.2 - HTTP 请求库
+- `taro-ui`: ^3.1.0 - Taro UI 组件库
+
+### 开发依赖
+
+- `typescript`: ^5.4.5 - TypeScript 类型支持
+- `sass`: ^1.75.0 - SCSS 预处理
+- `eslint`: ^8.57.0 - 代码检查
+- `husky`: ^9.1.7 - Git Hooks
+- `lint-staged`: ^16.1.2 - 暂存区文件检查
+
+---
+
+## 🚀 后续优化方向
+
+- [ ] 接入 Redux Toolkit 简化 Redux 代码
+- [ ] 添加单元测试和 E2E 测试覆盖
+- [ ] 集成错误监控和性能监控（Sentry）
+- [ ] 添加国际化支持 (i18n)
+- [ ] 优化构建配置和减少包体积
+- [ ] 添加 PWA 支持（H5）
+- [ ] 实现主题切换功能
+- [ ] 添加更多业务组件库
+
+---
+
+## 📄 许可证
+
+MIT License - 详见 [LICENSE](./LICENSE) 文件
+
+---
+
+## 👥 贡献指南
+
+欢迎提交 Issue 和 Pull Request！
+
+---
+
+**维护者**: BBiBinBings  
+**最后更新**: 2026-02-04  
+**版本**: 1.0.0

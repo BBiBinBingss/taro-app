@@ -2,207 +2,183 @@
  * @Author: bbibinbings
  * @Date: 2025-12-25 11:42:52
  * @LastEditors: bbibinbings
- * @LastEditTime: 2026-01-28 09:50:16
+ * @LastEditTime: 2026-02-04 00:00:00
  * @FilePath: /taro-app/src/components/Navbar/index.tsx
- * @Description:
+ * @Description: 优化的导航栏组件
  */
 
-import { useMemo, useState } from "react"
 import { View, Text } from "@tarojs/components"
-import Taro, { usePageScroll } from "@tarojs/taro"
-import type { NavbarProps } from "./types"
+import { useEffect, useState, useMemo, useCallback, memo } from "react"
+import Taro from "@tarojs/taro"
+import { AtIcon } from "taro-ui"
+import type { NavbarProps } from "@/types"
 import "./index.scss"
 
-/** 内容区高度（不含状态栏），与小程序原生导航条常见高度一致 */
-const DEFAULT_BAR_HEIGHT_PX = 44
+// 常量定义
+const DEFAULT_COLOR = "#333"
+const DEFAULT_BACKGROUND = "transparent"
+const DEFAULT_CAPSULE_WIDTH = "120rpx"
+const DEFAULT_NAVBAR_HEIGHT = "88rpx"
+const DEFAULT_WINDOW_WIDTH = 375
+const RPX_RATIO = 750
+const BACK_ICON_SIZE = 28
 
-export default function Navbar(props: NavbarProps) {
+/**
+ * 将 px 转换为 rpx
+ */
+const pxToRpx = (px: number, windowWidth: number): number => {
+  return (px * RPX_RATIO) / windowWidth
+}
+
+/**
+ * 获取系统状态栏高度(rpx)
+ */
+const getStatusBarHeight = (): Promise<string | null> => {
+  return new Promise(resolve => {
+    try {
+      const info = Taro.getSystemInfoSync()
+      if (info?.statusBarHeight != null) {
+        const windowWidth = info.windowWidth || info.screenWidth || DEFAULT_WINDOW_WIDTH
+        const safeRpx = pxToRpx(info.statusBarHeight, windowWidth)
+        resolve(`${safeRpx}rpx`)
+        return
+      }
+    } catch (e) {
+      console.warn("[Navbar] getSystemInfoSync failed:", e)
+    }
+
+    // 异步兜底
+    Taro.getSystemInfo({
+      success: res => {
+        if (res?.statusBarHeight != null) {
+          const windowWidth = res.windowWidth || res.screenWidth || DEFAULT_WINDOW_WIDTH
+          const safeRpx = pxToRpx(res.statusBarHeight, windowWidth)
+          resolve(`${safeRpx}rpx`)
+        } else {
+          resolve(null)
+        }
+      },
+      fail: err => {
+        console.error("[Navbar] getSystemInfo failed:", err)
+        resolve(null)
+      }
+    })
+  })
+}
+
+function Navbar(props: NavbarProps) {
   const {
-    title,
-    titleAlign = "center",
-    fixed,
-    placeholder,
-    safeAreaInsetTop,
-    leftArrow,
-    onClickLeft,
-    hideLeftArrowWhenNoBack = true,
-    backUrl,
-    backMode = "redirectTo",
-    backDelta = 1,
-    rightText,
+    title = "",
+    fixed = false,
+    color = DEFAULT_COLOR,
+    background = DEFAULT_BACKGROUND,
+    showBack = true,
+    backPath,
+    onBack,
     right,
-    onClickRight,
-    backgroundColor = "transparent",
-    color = "#000",
-    changeOnScroll = true,
-    scrollThreshold = 10,
-    scrolledBackgroundColor = "#ffffff",
-    scrolledColor = "#000000"
+    children,
+    capsuleWidth = DEFAULT_CAPSULE_WIDTH,
+    className = "",
+    style,
+    useSystemSafeArea = true
   } = props
 
-  /** 是否已滚动过阈值（用于切换背景/文字颜色） */
-  const [isScrolled, setIsScrolled] = useState(false)
+  const [safeAreaTopRpx, setSafeAreaTopRpx] = useState<string | null>(null)
 
-  /** 是否为 H5/Web 环境（用于兼容页面栈/状态栏逻辑） */
-  const isWeb = useMemo(() => {
-    try {
-      return Taro.getEnv?.() === Taro.ENV_TYPE.WEB
-    } catch {
-      return false
+  // 处理返回操作
+  const handleBack = useCallback(() => {
+    if (typeof onBack === "function") {
+      onBack()
+      return
     }
-  }, [])
 
-  /**
-   * 监听页面滚动：仅在 changeOnScroll 开启时生效。
-   * 通过“是否超过阈值”计算 next，避免重复 setState 造成无意义渲染。
-   */
-  usePageScroll(res => {
-    if (!changeOnScroll) return
-    const next = (res?.scrollTop ?? 0) > scrollThreshold
-    setIsScrolled(prev => (prev === next ? prev : next))
-  })
-
-  /**
-   * 状态栏高度：safeAreaInsetTop=true 时读取系统信息。
-   * 读取失败时兜底为 0，避免运行时异常影响页面。
-   */
-  const statusBarHeight = useMemo(() => {
-    if (!safeAreaInsetTop) return 0
-    // H5 没有“状态栏”概念，强制为 0，避免出现多余顶部留白
-    if (isWeb) return 0
-    try {
-      return Taro.getSystemInfoSync()?.statusBarHeight ?? 0
-    } catch {
-      return 0
-    }
-  }, [isWeb, safeAreaInsetTop])
-
-  /** 导航总高度 = 状态栏高度 + 内容区高度 */
-  const totalHeight = statusBarHeight + DEFAULT_BAR_HEIGHT_PX
-
-  /** 根据滚动状态选择最终的背景/文字颜色 */
-  const resolvedBg = isScrolled ? scrolledBackgroundColor : backgroundColor
-  const resolvedColor = isScrolled ? scrolledColor : color
-
-  /** 右侧是否有可展示内容（决定是否绑定点击事件） */
-  const showRight = Boolean(right) || Boolean(rightText)
-
-  // 左侧是否展示（决定是否渲染返回箭头）
-  const showLeft = showLeftArrow
-
-  /**
-   * 是否存在“上一页可返回”。
-   * 小程序端通常用页面栈长度判断；在无法获取时兜底为 false。
-   */
-  const canGoBack = useMemo(() => {
-    // H5 环境没有小程序页面栈，用浏览器 history 兜底
-    if (isWeb) {
+    if (backPath) {
       try {
-        return typeof window !== "undefined" && window.history.length > 1
-      } catch {
-        return false
+        Taro.navigateTo({ url: backPath })
+      } catch (error) {
+        console.warn("[Navbar] navigateTo failed, fallback to navigateBack:", error)
+        Taro.navigateBack({ delta: 1 }).catch(err => {
+          console.error("[Navbar] navigateBack failed:", err)
+        })
       }
+      return
     }
-    try {
-      const pages = Taro.getCurrentPages?.() ?? []
-      return Array.isArray(pages) && pages.length > 1
-    } catch {
-      return false
-    }
-  }, [isWeb])
 
-  /**
-   * 是否展示左侧返回箭头：
-   * - leftArrow=true 才考虑展示
-   * - hideLeftArrowWhenNoBack=true 时：无历史且无 backUrl 则隐藏
-   */
-  const showLeftArrow = Boolean(leftArrow) && (!hideLeftArrowWhenNoBack || canGoBack || Boolean(backUrl))
+    Taro.navigateBack({ delta: 1 }).catch(err => {
+      console.error("[Navbar] navigateBack failed:", err)
+    })
+  }, [onBack, backPath])
 
-  /**
-   * 左侧点击：优先走外部 onClickLeft；否则默认返回上一页。
-   * 注意：只有 showLeftArrow=true 时才会绑定点击。
-   */
-  const handleLeftClick = () => {
-    if (onClickLeft) return onClickLeft()
+  // 获取系统状态栏高度
+  useEffect(() => {
+    if (!useSystemSafeArea) return
 
-    // H5：优先使用浏览器后退，行为更贴合 Web
-    if (isWeb) {
-      try {
-        if (typeof window !== "undefined" && window.history.length > 1) {
-          window.history.back()
-          return
-        }
-      } catch {
-        // ignore
+    let isMounted = true
+
+    getStatusBarHeight().then(height => {
+      if (isMounted && height) {
+        setSafeAreaTopRpx(height)
       }
+    })
+
+    return () => {
+      isMounted = false
+    }
+  }, [useSystemSafeArea])
+
+  // 计算根元素样式
+  const rootStyle = useMemo(() => {
+    const cssVars: Record<string, string> = {
+      "--capsule-width": capsuleWidth,
+      "--navbar-height": DEFAULT_NAVBAR_HEIGHT
     }
 
-    // 1) 有历史：正常返回
-    if (canGoBack) {
-      try {
-        return Taro.navigateBack({ delta: backDelta })
-      } catch {
-        // ignore
-      }
+    if (safeAreaTopRpx) {
+      cssVars["--safe-area-top"] = safeAreaTopRpx
     }
 
-    // 2) 无历史：有 backUrl 则按 backMode 兜底跳转
-    if (backUrl) {
-      try {
-        if (backMode === "switchTab") return Taro.switchTab({ url: backUrl })
-        if (backMode === "reLaunch") return Taro.reLaunch({ url: backUrl })
-        if (backMode === "navigateTo") return Taro.navigateTo({ url: backUrl })
-        return Taro.redirectTo({ url: backUrl })
-      } catch {
-        // ignore
-      }
+    return {
+      ...style,
+      background,
+      backgroundColor: background,
+      ...cssVars
     }
-  }
+  }, [style, background, capsuleWidth, safeAreaTopRpx])
+
+  // 计算类名
+  const navbarClassName = useMemo(() => {
+    const classes = ["navbar"]
+    if (fixed) classes.push("navbar--fixed")
+    if (className) classes.push(className)
+    return classes.join(" ")
+  }, [fixed, className])
+
+  // 计算占位元素样式
+  const placeholderStyle = useMemo(() => ({ width: capsuleWidth }), [capsuleWidth])
+
+  // 计算标题样式
+  const titleStyle = useMemo(() => ({ color }), [color])
 
   return (
-    <View className="navbar">
-      {fixed && placeholder ? <View className="navbar__placeholder" style={{ height: `${totalHeight}px` }} /> : null}
-
+    <View className={navbarClassName} style={rootStyle}>
+      {/* 左侧区域 */}
       <View
-        className={`navbar__inner navbar__inner--${titleAlign} ${fixed ? "navbar__inner--fixed" : ""}`}
-        style={{
-          height: `${totalHeight}px`,
-          paddingTop: `${statusBarHeight}px`,
-          backgroundColor: resolvedBg,
-          color: resolvedColor
-        }}
+        className="navbar__left"
+        onClick={showBack ? handleBack : undefined}
+        hoverClass={showBack ? "navbar__left--hover" : "none"}
       >
-        {/* 左侧区域：返回箭头或自定义内容（保持与右侧对称的结构） */}
-        {showLeft ? (
-          <View
-            className="navbar__left"
-            style={{ height: `${DEFAULT_BAR_HEIGHT_PX}px`, top: `${statusBarHeight}px` }}
-            onClick={handleLeftClick}
-          >
-            <Text className="navbar__leftArrow">{"←"}</Text>
-          </View>
-        ) : null}
-
-        {/* 中间标题区域：支持居中或左对齐，由 class `navbar__inner--center/left` 控制 */}
-        {title ? (
-          <View
-            className="at-nav-bar__title"
-            style={{ height: `${DEFAULT_BAR_HEIGHT_PX}px`, lineHeight: `${DEFAULT_BAR_HEIGHT_PX}px`, color: resolvedColor }}
-          >
-            <Text className="navbar__titleText">{title}</Text>
-          </View>
-        ) : null}
-
-        {showRight ? (
-          <View
-            className="navbar__right"
-            style={{ height: `${DEFAULT_BAR_HEIGHT_PX}px`, top: `${statusBarHeight}px` }}
-            onClick={onClickRight}
-          >
-            {right ? right : rightText ? <Text className="navbar__rightText">{rightText}</Text> : null}
-          </View>
-        ) : null}
+        {showBack ? <AtIcon value="chevron-left" size={BACK_ICON_SIZE} color={color} /> : <View style={placeholderStyle} />}
       </View>
+
+      {/* 标题区域 */}
+      <View className="navbar__title" style={titleStyle}>
+        <Text className="navbar__title-text">{title}</Text>
+      </View>
+
+      {/* 右侧区域 */}
+      <View className="navbar__right">{right ?? children ?? <View style={placeholderStyle} />}</View>
     </View>
   )
 }
+
+export default memo(Navbar)

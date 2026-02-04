@@ -1,20 +1,22 @@
 /*
  * @Author: bbibinbings
  * @Date: 2025-12-24
- * @Description: counter 模块 reducer + action（最小示例，方便验证 Redux 已接入）
+ * @LastEditors: bbibinbings
+ * @LastEditTime: 2026-02-04 00:00:00
+ * @FilePath: /taro-app/src/store/reducers/counter.ts
+ * @Description: Counter 模块 - 使用现代化 Redux 模式
  */
 
-import type { CounterState } from "../types"
+import type { CounterState, CounterAction } from "@/types"
 
-/** action 类型常量：建议使用“模块名/动作名”的形式，避免冲突 */
-export const COUNTER_INCREMENT = "counter/increment" as const
-export const COUNTER_DECREMENT = "counter/decrement" as const
-export const COUNTER_SET = "counter/set" as const
-
-export type CounterAction =
-  | { type: typeof COUNTER_INCREMENT; payload?: number }
-  | { type: typeof COUNTER_DECREMENT; payload?: number }
-  | { type: typeof COUNTER_SET; payload: number }
+/** Action 类型常量 - 使用模块名/动作名格式 */
+const ACTION_TYPES = {
+  INCREMENT: "counter/increment",
+  DECREMENT: "counter/decrement",
+  SET: "counter/set",
+  RESET: "counter/reset",
+  INCREMENT_BY_AMOUNT: "counter/incrementByAmount"
+} as const
 
 /** 初始状态 */
 const initialState: CounterState = {
@@ -22,26 +24,72 @@ const initialState: CounterState = {
 }
 
 /**
- * reducer：纯函数，根据 action 计算新状态
+ * Counter Reducer - 纯函数,处理状态更新
  */
 export default function counterReducer(state: CounterState = initialState, action: CounterAction): CounterState {
   switch (action.type) {
-    case COUNTER_INCREMENT:
-      return { value: state.value + (action.payload ?? 1) }
-    case COUNTER_DECREMENT:
-      return { value: state.value - (action.payload ?? 1) }
-    case COUNTER_SET:
-      return { value: action.payload }
+    case ACTION_TYPES.INCREMENT:
+      return { ...state, value: state.value + 1 }
+
+    case ACTION_TYPES.DECREMENT:
+      return { ...state, value: state.value - 1 }
+
+    case ACTION_TYPES.SET:
+      return { ...state, value: action.payload }
+
+    case ACTION_TYPES.RESET:
+      return initialState
+
+    case ACTION_TYPES.INCREMENT_BY_AMOUNT:
+      return { ...state, value: state.value + action.payload }
+
     default:
       return state
   }
 }
 
+/**
+ * Action Creators - 创建标准化的 action
+ */
 export const counterActions = {
-  /** +step（默认 +1） */
-  increment: (step = 1): CounterAction => ({ type: COUNTER_INCREMENT, payload: step }),
-  /** -step（默认 -1） */
-  decrement: (step = 1): CounterAction => ({ type: COUNTER_DECREMENT, payload: step }),
+  /** 递增 +1 */
+  increment: () => ({ type: ACTION_TYPES.INCREMENT }) as const,
+
+  /** 递减 -1 */
+  decrement: () => ({ type: ACTION_TYPES.DECREMENT }) as const,
+
   /** 设置为指定值 */
-  set: (value: number): CounterAction => ({ type: COUNTER_SET, payload: value })
+  set: (value: number) => ({ type: ACTION_TYPES.SET, payload: value }) as const,
+
+  /** 重置为初始值 */
+  reset: () => ({ type: ACTION_TYPES.RESET }) as const,
+
+  /** 增加指定数量 */
+  incrementByAmount: (amount: number) => ({ type: ACTION_TYPES.INCREMENT_BY_AMOUNT, payload: amount }) as const
 }
+
+/**
+ * 异步 Action - 支持 Thunk 中间件
+ */
+export const counterAsyncActions = {
+  /** 延迟递增 */
+  incrementAsync:
+    (delay = 1000) =>
+    (dispatch: any) => {
+      setTimeout(() => {
+        dispatch(counterActions.increment())
+      }, delay)
+    },
+
+  /** 延迟递减 */
+  decrementAsync:
+    (delay = 1000) =>
+    (dispatch: any) => {
+      setTimeout(() => {
+        dispatch(counterActions.decrement())
+      }, delay)
+    }
+}
+
+/** 导出 Action 类型用于类型推断 */
+export { ACTION_TYPES as COUNTER_ACTION_TYPES }

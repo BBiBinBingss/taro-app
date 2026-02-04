@@ -2,75 +2,53 @@
  * @Author: bbibinbings
  * @Date: 2025-12-25 15:10:05
  * @LastEditors: bbibinbings
- * @LastEditTime: 2025-12-25 15:10:15
+ * @LastEditTime: 2026-02-04 00:00:00
  * @FilePath: /taro-app/src/components/Navbar/types.ts
- * @Description:
+ * @Description: Navbar 组件类型定义
  */
-export type NavbarTitleAlign = "center" | "left"
+
+import type { CSSProperties, ReactNode } from "react"
 
 /**
- * 无历史可返回时，点击返回的兜底跳转方式。
- * - redirectTo：替换当前页（更像“返回到指定页”）
- * - navigateTo：打开新页（会增加页面栈）
- * - reLaunch：重启到指定页
- * - switchTab：跳转到 tabbar 页面
+ * Navbar 组件属性
  */
-export type NavbarBackMode = "redirectTo" | "navigateTo" | "reLaunch" | "switchTab"
-
 export interface NavbarProps {
-  /** 标题文案 */
+  /** 导航栏标题 */
   title?: string
-  /** 标题对齐方式：居中/靠左 */
-  titleAlign?: NavbarTitleAlign
 
-  /** 是否固定在顶部（fixed 定位） */
+  /** 是否固定在顶部(支持 H5 与小程序) @default false */
   fixed?: boolean
-  /** fixed 时是否渲染占位，避免页面内容被顶上去 */
-  placeholder?: boolean
-  /** 是否在顶部加安全区（状态栏高度） */
-  safeAreaInsetTop?: boolean
 
-  /** 是否显示左侧返回箭头 */
-  leftArrow?: boolean
-  /** 点击左侧区域回调；不传则默认 navigateBack */
-  onClickLeft?: () => void
-
-  /**
-   * 是否在“没有上一页可返回”时自动隐藏返回箭头。
-   * - 默认：true
-   */
-  hideLeftArrowWhenNoBack?: boolean
-
-  /**
-   * 自定义“返回目的地”的 url（当没有上一页可返回时作为兜底）。
-   * 例："/pages/index/index" 或 "pages/index/index"（按你项目路由规范）
-   */
-  backUrl?: string
-
-  /** 自定义返回的兜底跳转方式（仅在没有上一页可返回且 backUrl 存在时生效） */
-  backMode?: NavbarBackMode
-
-  /** 有上一页时 navigateBack 的 delta（默认 1） */
-  backDelta?: number
-
-  /** 右侧文本（与 right 二选一或同时存在，以 right 优先） */
-  rightText?: string
-  /** 右侧自定义内容 */
-  right?: React.ReactNode
-  /** 点击右侧区域回调 */
-  onClickRight?: () => void
-
-  /** 默认背景色（未滚动到阈值时） */
-  backgroundColor?: string
-  /** 默认文字颜色（未滚动到阈值时） */
+  /** 标题与图标颜色 @default "#333" */
   color?: string
 
-  /** 是否启用“随滚动切换样式” */
-  changeOnScroll?: boolean
-  /** 滚动阈值（scrollTop > threshold 视为已滚动） */
-  scrollThreshold?: number
-  /** 已滚动时背景色 */
-  scrolledBackgroundColor?: string
-  /** 已滚动时文字颜色 */
-  scrolledColor?: string
+  /** 背景颜色或背景样式 @default "transparent" */
+  background?: string
+
+  /** 是否显示返回按钮 @default true */
+  showBack?: boolean
+
+  /** 自定义返回路径(优先级低于 onBack) */
+  backPath?: string
+
+  /** 自定义返回回调(优先级最高) */
+  onBack?: () => void
+
+  /** 右侧区域自定义节点(优先级高于 children) */
+  right?: ReactNode
+
+  /** 插槽内容(通常用于右侧自定义内容) */
+  children?: ReactNode
+
+  /** 胶囊宽度,用于左右侧预留空间 @default "120rpx" */
+  capsuleWidth?: string
+
+  /** 自定义类名 */
+  className?: string
+
+  /** 自定义样式 */
+  style?: CSSProperties
+
+  /** 是否使用系统 statusBarHeight 覆盖安全区 @default true */
+  useSystemSafeArea?: boolean
 }

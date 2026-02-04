@@ -2,28 +2,93 @@
  * @Author: bbibinbings
  * @Date: 2025-12-12 16:40:33
  * @LastEditors: bbibinbings
- * @LastEditTime: 2026-01-28 10:19:20
+ * @LastEditTime: 2026-02-04 00:00:00
  * @FilePath: /taro-app/src/app.tsx
- * @Description:
+ * @Description: 应用入口组件
  */
-import { PropsWithChildren } from "react"
+import { PropsWithChildren, useEffect } from "react"
 import { useLaunch } from "@tarojs/taro"
 import { Provider } from "react-redux"
-import store from "./store/index"
+import store from "./store"
 import { initRouterGuard } from "@/router"
 import { routerGuardConfig } from "@/router/config"
 import { checkMiniProgramUpdate } from "@/hooks/useMiniProgramUpdate"
+import { APP_CONFIG, ENV } from "@/config"
+import ErrorBoundary from "@/components/ErrorBoundary"
+
 import "./styles/taro-ui.css"
 import "./app.scss"
 
-function App({ children }: PropsWithChildren<any>) {
+/**
+ * App 根组件
+ * - 初始化路由守卫
+ * - 检查小程序更新
+ * - 提供 Redux Store
+ * - 错误边界保护
+ */
+function App({ children }: PropsWithChildren) {
+  /**
+   * App 启动时初始化
+   */
   useLaunch(() => {
-    checkMiniProgramUpdate()
-    initRouterGuard(routerGuardConfig)
+    console.log(`[App] ${APP_CONFIG.name} v${APP_CONFIG.version} 启动`)
+    console.log(`[App] 环境: ${ENV.mode}`)
+
+    // 初始化路由守卫
+    try {
+      initRouterGuard(routerGuardConfig)
+      console.log("[App] 路由守卫初始化成功")
+    } catch (error) {
+      console.error("[App] 路由守卫初始化失败:", error)
+    }
+
+    // 小程序更新检查
+    if (APP_CONFIG.enableUpdate) {
+      try {
+        checkMiniProgramUpdate()
+      } catch (error) {
+        console.warn("[App] 小程序更新检查失败:", error)
+      }
+    }
   })
 
-  // children 是将要会渲染的页面
-  return <Provider store={store}>{children}</Provider>
+  /**
+   * 全局错误处理
+   */
+  useEffect(() => {
+    const handleError = (event: ErrorEvent) => {
+      console.error("[App] 全局错误:", event.error)
+      // 可以在这里上报错误到监控平台
+    }
+
+    const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
+      console.error("[App] 未捕获的 Promise 错误:", event.reason)
+      // 可以在这里上报错误到监控平台
+    }
+
+    if (typeof window !== "undefined") {
+      window.addEventListener("error", handleError)
+      window.addEventListener("unhandledrejection", handleUnhandledRejection)
+
+      return () => {
+        window.removeEventListener("error", handleError)
+        window.removeEventListener("unhandledrejection", handleUnhandledRejection)
+      }
+    }
+  }, [])
+
+  return (
+    <Provider store={store}>
+      <ErrorBoundary
+        onError={(error, errorInfo) => {
+          console.error("[ErrorBoundary]", error, errorInfo)
+          // 可以在这里上报错误
+        }}
+      >
+        {children}
+      </ErrorBoundary>
+    </Provider>
+  )
 }
 
 export default App

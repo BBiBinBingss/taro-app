@@ -1,4 +1,4 @@
-import type { RouterGuardConfig } from "./types"
+import type { RouterGuardConfig } from "@/types"
 import routesMeta from "@/routes.meta.generated"
 
 export const routerGuardConfig: RouterGuardConfig = {
