@@ -2,7 +2,7 @@
  * @Author: bbibinbings
  * @Date: 2025-12-12 16:40:33
  * @LastEditors: bbibinbings
- * @LastEditTime: 2026-02-04 00:00:00
+ * @LastEditTime: 2026-02-04 16:18:26
  * @FilePath: /taro-app/src/app.tsx
  * @Description: 应用入口组件
  */
@@ -15,8 +15,6 @@ import { routerGuardConfig } from "@/router/config"
 import { checkMiniProgramUpdate } from "@/hooks/useMiniProgramUpdate"
 import { APP_CONFIG, ENV } from "@/config"
 import ErrorBoundary from "@/components/ErrorBoundary"
-
-import "@taroify/core/index.css"
 import "./app.scss"
 
 /**
