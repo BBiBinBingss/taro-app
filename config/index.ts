@@ -16,6 +16,8 @@ import devConfig from "./dev"
 import prodConfig from "./prod"
 // 跨域配置项
 import { h5ProxyList } from "./proxy"
+// Taroify 按需加载的 Vite 插件
+import { createStyleImportPlugin } from "vite-plugin-style-import"
 
 process.env.SASS_QUIET_DEPS = process.env.SASS_QUIET_DEPS || "true"
 process.env.SASS_SILENCE_DEPRECATIONS = process.env.SASS_SILENCE_DEPRECATIONS || "import,global-builtin,legacy-js-api"
@@ -115,6 +117,23 @@ export default defineConfig<"vite">(async (merge, { command, mode }) => {
         }
       }
     },
+    // Taroify 按需加载插件配置
+    vitePlugins: [
+      createStyleImportPlugin({
+        libs: [
+          {
+            libraryName: "@taroify/core",
+            esModule: true,
+            resolveStyle: (name: string) => `@taroify/core/${name}/index.css`
+          },
+          {
+            libraryName: "@taroify/icons",
+            esModule: true,
+            resolveStyle: () => "@taroify/icons/style"
+          }
+        ]
+      })
+    ],
     // sass
     sass: {
       resource: ["src/styles/base.scss"],
@@ -171,6 +190,7 @@ export default defineConfig<"vite">(async (merge, { command, mode }) => {
         filename: "css/[name].[hash].css", // 输出的 CSS 文件名
         chunkFilename: "css/[name].[chunkhash].css" // 分包 CSS 文件名
       },
+      esnextModules: ["@taroify"], // Taroify 采用 rem 单位，需要对样式单位进行转换适配
       postcss: {
         autoprefixer: {
           enable: true, // 启用自动添加前缀

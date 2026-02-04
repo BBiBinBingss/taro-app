@@ -94,6 +94,7 @@
     "babel-plugin-module-resolver": "^5.0.2",
     "babel-preset-taro": "4.1.9",
     "cache-loader": "^4.1.0",
+    "consola": "^3.4.2",
     "eslint": "^8.57.0",
     "eslint-config-taro": "4.1.9",
     "eslint-plugin-react": "^7.34.1",
@@ -115,6 +116,7 @@
     "thread-loader": "^4.0.4",
     "ts-node": "^10.9.2",
     "typescript": "^5.4.5",
-    "vite": "^4.5.14"
+    "vite": "^4.5.14",
+    "vite-plugin-style-import": "^2.0.0"
   }
 }
