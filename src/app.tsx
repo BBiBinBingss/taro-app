@@ -16,7 +16,7 @@ import { checkMiniProgramUpdate } from "@/hooks/useMiniProgramUpdate"
 import { APP_CONFIG, ENV } from "@/config"
 import ErrorBoundary from "@/components/ErrorBoundary"
 
-import "./styles/taro-ui.css"
+import "@taroify/core/index.css"
 import "./app.scss"
 
 /**

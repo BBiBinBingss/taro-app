@@ -9,7 +9,7 @@
 
 import React, { Component } from "react"
 import { View, Text } from "@tarojs/components"
-import { AtButton } from "taro-ui"
+import { Button } from "@taroify/core"
 import Taro from "@tarojs/taro"
 import type { ErrorBoundaryProps, ErrorBoundaryState } from "@/types"
 import "./index.scss"
@@ -102,10 +102,12 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
             )}
 
             <View className="error-boundary__actions">
-              <AtButton type="primary" onClick={this.reload}>
+              <Button color="primary" onClick={this.reload}>
                 刷新页面
-              </AtButton>
-              <AtButton onClick={this.goHome}>返回首页</AtButton>
+              </Button>
+              <Button variant="outlined" onClick={this.goHome}>
+                返回首页
+              </Button>
             </View>
           </View>
         </View>

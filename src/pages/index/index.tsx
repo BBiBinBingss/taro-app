@@ -9,7 +9,7 @@
 import { useMemo } from "react"
 import { View, Text } from "@tarojs/components"
 import { useLoad } from "@tarojs/taro"
-import { AtButton, AtCard } from "taro-ui"
+import { Button } from "@taroify/core"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { counterActions } from "@/store"
 import { useRequest, useToggle, useCountdown } from "@/hooks"
@@ -17,6 +17,17 @@ import { getTodoList } from "@/api/demo"
 import Navbar from "@/components/Navbar"
 
 import "./index.scss"
+
+// Fallback Card component using Cell pattern
+const Card = ({ title, extra, children }: { title: string; extra?: string; children: React.ReactNode }) => (
+  <View className="card">
+    <View className="card__header">
+      <Text className="card__title">{title}</Text>
+      {extra && <Text className="card__extra">{extra}</Text>}
+    </View>
+    <View className="card__content">{children}</View>
+  </View>
+)
 
 export default function Index() {
   // Redux
@@ -60,67 +71,67 @@ export default function Index() {
 
       <View className="index__content">
         {/* Redux 示例 */}
-        <AtCard title="Redux 状态管理" extra="Redux">
+        <Card title="Redux 状态管理" extra="Redux">
           <View className="index__section">
             <Text className="index__text">当前计数: {count}</Text>
             <View className="index__row">
-              <AtButton size="small" type="primary" onClick={() => dispatch(counterActions.decrement())}>
+              <Button size="small" color="primary" onClick={() => dispatch(counterActions.decrement())}>
                 -1
-              </AtButton>
-              <AtButton size="small" type="primary" onClick={() => dispatch(counterActions.increment())}>
+              </Button>
+              <Button size="small" color="primary" onClick={() => dispatch(counterActions.increment())}>
                 +1
-              </AtButton>
-              <AtButton size="small" type="secondary" onClick={() => dispatch(counterActions.reset())}>
+              </Button>
+              <Button size="small" onClick={() => dispatch(counterActions.reset())}>
                 重置
-              </AtButton>
+              </Button>
             </View>
           </View>
-        </AtCard>
+        </Card>
 
         {/* Hooks 示例 */}
-        <AtCard title="自定义 Hooks" extra="Hooks">
+        <Card title="自定义 Hooks" extra="Hooks">
           <View className="index__section">
             <Text className="index__label">状态切换:</Text>
             <View className="index__row">
-              <AtButton size="small" type="primary" onClick={toggleDetails}>
+              <Button size="small" color="primary" onClick={toggleDetails}>
                 {showDetails ? "隐藏详情" : "显示详情"}
-              </AtButton>
+              </Button>
             </View>
             {showDetails && <Text className="index__desc">这是通过 useToggle 控制的内容</Text>}
 
             <Text className="index__label">倒计时: {seconds}秒</Text>
             <View className="index__row">
-              <AtButton size="small" type="primary" onClick={start} disabled={isRunning}>
+              <Button size="small" color="primary" onClick={start} disabled={isRunning}>
                 开始
-              </AtButton>
-              <AtButton size="small" type="secondary" onClick={pause} disabled={!isRunning}>
+              </Button>
+              <Button size="small" onClick={pause} disabled={!isRunning}>
                 暂停
-              </AtButton>
-              <AtButton size="small" onClick={reset}>
+              </Button>
+              <Button size="small" onClick={reset}>
                 重置
-              </AtButton>
+              </Button>
             </View>
           </View>
-        </AtCard>
+        </Card>
 
         {/* 数据请求示例 */}
-        <AtCard title="数据请求" extra="Request">
+        <Card title="数据请求" extra="Request">
           <View className="index__section">
             {loading && <Text className="index__text">加载中...</Text>}
             {error && <Text className="index__error">请求失败</Text>}
             {todos && (
               <View>
                 <Text className="index__text">Todo 总数: {todos.length}</Text>
-                <AtButton size="small" type="primary" onClick={refresh}>
+                <Button size="small" color="primary" onClick={refresh}>
                   刷新
-                </AtButton>
+                </Button>
               </View>
             )}
           </View>
-        </AtCard>
+        </Card>
 
         {/* 滚动列表 */}
-        <AtCard title="滚动列表" extra="Scroll">
+        <Card title="滚动列表" extra="Scroll">
           <View className="index__scroll">
             {demoLines.map((line, index) => (
               <Text key={index} className="index__line">
@@ -128,7 +139,7 @@ export default function Index() {
               </Text>
             ))}
           </View>
-        </AtCard>
+        </Card>
       </View>
     </View>
   )

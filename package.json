@@ -12,7 +12,6 @@
   "scripts": {
     "prepare": "husky",
     "new": "taro new",
-    "gen:taro-ui-css": "sass node_modules/taro-ui/dist/style/index.scss src/styles/taro-ui.css --no-source-map --quiet-deps",
     "gen": "ts-node --project tsconfig.scripts.json scripts/gen.ts",
     "routes:gen": "ts-node --project tsconfig.scripts.json scripts/gen.ts --routes",
     "deploy:weapp": "ts-node --project tsconfig.scripts.json scripts/mp-deploy.ts",
@@ -49,6 +48,8 @@
   "author": "",
   "dependencies": {
     "@babel/runtime": "^7.24.4",
+    "@taroify/core": "^0.9.0",
+    "@taroify/icons": "^0.9.0",
     "@tarojs/components": "4.1.9",
     "@tarojs/helper": "4.1.9",
     "@tarojs/plugin-framework-react": "4.1.9",
@@ -74,7 +75,6 @@
     "redux": "^5.0.1",
     "redux-logger": "^3.0.6",
     "redux-thunk": "^3.1.0",
-    "taro-ui": "^3.1.0",
     "tarojs-plugin-generator": "^0.0.21"
   },
   "devDependencies": {

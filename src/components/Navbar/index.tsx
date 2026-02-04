@@ -10,7 +10,7 @@
 import { View, Text } from "@tarojs/components"
 import { useEffect, useState, useMemo, useCallback, memo } from "react"
 import Taro from "@tarojs/taro"
-import { AtIcon } from "taro-ui"
+import ArrowLeft from "@taroify/icons/ArrowLeft"
 import type { NavbarProps } from "@/types"
 import "./index.scss"
 
@@ -167,7 +167,7 @@ function Navbar(props: NavbarProps) {
         onClick={showBack ? handleBack : undefined}
         hoverClass={showBack ? "navbar__left--hover" : "none"}
       >
-        {showBack ? <AtIcon value="chevron-left" size={BACK_ICON_SIZE} color={color} /> : <View style={placeholderStyle} />}
+        {showBack ? <ArrowLeft size={BACK_ICON_SIZE} color={color} /> : <View style={placeholderStyle} />}
       </View>
 
       {/* 标题区域 */}
