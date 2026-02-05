@@ -2,18 +2,17 @@
  * @Author: bbibinbings
  * @Date: 2025-12-12 16:40:33
  * @LastEditors: bbibinbings
- * @LastEditTime: 2026-02-04 00:00:00
+ * @LastEditTime: 2026-02-05 11:28:43
  * @FilePath: /taro-app/src/pages/index/index.tsx
  * @Description: 首页示例
  */
 import { useMemo } from "react"
 import { View, Text } from "@tarojs/components"
 import { useLoad } from "@tarojs/taro"
-import { Button } from "@taroify/core"
+import { Button, Flex, Avatar } from "@taroify/core"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { counterActions } from "@/store"
-import { useRequest, useToggle, useCountdown } from "@/hooks"
-import { getTodoList } from "@/api/demo"
+import { useToggle, useCountdown } from "@/hooks"
 import Navbar from "@/components/Navbar"
 
 import "./index.scss"
@@ -40,19 +39,6 @@ export default function Index() {
   // 倒计时
   const { seconds, isRunning, start, pause, reset } = useCountdown(60, {
     onEnd: () => console.log("倒计时结束")
-  })
-
-  // 数据请求
-  const {
-    data: todos,
-    loading,
-    error,
-    refresh
-  } = useRequest(getTodoList, {
-    manual: false,
-    onSuccess: data => {
-      console.log("请求成功:", data?.length)
-    }
   })
 
   // 模拟长列表
@@ -87,6 +73,19 @@ export default function Index() {
             </View>
           </View>
         </Card>
+        <Flex>
+          <Flex.Item span={8}>span: 8</Flex.Item>
+          <Flex.Item span={8}>span: 8</Flex.Item>
+          <Flex.Item span={8}>span: 8</Flex.Item>
+        </Flex>
+        <Avatar style={{ background: "green" }}>N</Avatar>
+
+        <Flex>
+          <Flex.Item span={4}>span: 4</Flex.Item>
+          <Flex.Item span={10} offset={4}>
+            offset: 4, span: 10
+          </Flex.Item>
+        </Flex>
 
         {/* Hooks 示例 */}
         <Card title="自定义 Hooks" extra="Hooks">
@@ -111,22 +110,6 @@ export default function Index() {
                 重置
               </Button>
             </View>
-          </View>
-        </Card>
-
-        {/* 数据请求示例 */}
-        <Card title="数据请求" extra="Request">
-          <View className="index__section">
-            {loading && <Text className="index__text">加载中...</Text>}
-            {error && <Text className="index__error">请求失败</Text>}
-            {todos && (
-              <View>
-                <Text className="index__text">Todo 总数: {todos.length}</Text>
-                <Button size="small" color="primary" onClick={refresh}>
-                  刷新
-                </Button>
-              </View>
-            )}
           </View>
         </Card>
 
