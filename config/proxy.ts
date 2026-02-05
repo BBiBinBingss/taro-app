@@ -21,12 +21,5 @@ export type H5ProxyItem = {
   secure?: boolean
 }
 
-// 这里仅维护“列表”，真正的 devServer.proxy 对象在 `config/index.ts` 中由 reduce 生成。
-export const h5ProxyList: H5ProxyItem[] = [
-  {
-    prefix: "/api",
-    target: "https://api.example.com",
-    changeOrigin: true,
-    secure: false
-  }
-]
+// 这里仅维护"列表"，真正的 devServer.proxy 对象在 `config/index.ts` 中由 reduce 生成。
+export const h5ProxyList: H5ProxyItem[] = []
