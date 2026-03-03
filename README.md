@@ -28,15 +28,19 @@ npm install
 ### 开发运行
 
 #### H5 开发
+
 ```bash
 npm run dev:h5
 ```
+
 访问 http://localhost:10086
 
 #### 微信小程序开发
+
 ```bash
 npm run dev:weapp
 ```
+
 用微信开发者工具打开 `dist` 目录
 
 ### 生产构建
@@ -111,11 +115,11 @@ src/
 
 ```typescript
 // src/config/index.ts
-import { ENV, API_CONFIG, STORAGE_KEYS, ROUTER_CONFIG } from '@/config'
+import { ENV, API_CONFIG, STORAGE_KEYS, ROUTER_CONFIG } from "@/config"
 
-console.log(ENV.isDev)           // 是否开发环境
-console.log(API_CONFIG.baseURL)  // API 基础路径
-console.log(STORAGE_KEYS.TOKEN)  // 存储 Token 的键名
+console.log(ENV.isDev) // 是否开发环境
+console.log(API_CONFIG.baseURL) // API 基础路径
+console.log(STORAGE_KEYS.TOKEN) // 存储 Token 的键名
 ```
 
 ### 2. 状态管理 (Redux)
@@ -129,7 +133,7 @@ import { counterActions, counterAsyncActions } from '@/store'
 function MyComponent() {
   const dispatch = useAppDispatch()
   const count = useAppSelector(s => s.counter.value)
-  
+
   return (
     <View>
       <Text>{count}</Text>
@@ -170,10 +174,10 @@ function MyComponent() {
       pollingInterval: 5000   // 轮询
     }
   )
-  
+
   if (loading) return <Text>加载中...</Text>
   if (error) return <Text>加载失败</Text>
-  
+
   return (
     <View>
       <Text>{JSON.stringify(data)}</Text>
@@ -188,15 +192,15 @@ function MyComponent() {
 支持路由守卫、鉴权拦截、参数拼接。
 
 ```typescript
-import { router, ROUTES } from '@/router'
+import { router, ROUTES } from "@/router"
 
 // 普通跳转
 router.to(ROUTES.index, { params: { id: 1 } })
 
 // 其他跳转方式
-router.redirect('/pages/login/index')
-router.relaunch('/pages/home/index')
-router.tab('/pages/index/index')
+router.redirect("/pages/login/index")
+router.relaunch("/pages/home/index")
+router.tab("/pages/index/index")
 router.back()
 ```
 
@@ -205,7 +209,7 @@ router.back()
 ```typescript
 // src/pages/user/index.config.ts
 export const routeMeta = {
-  auth: "protected" as const  // 需要登录
+  auth: "protected" as const // 需要登录
 }
 
 export default definePageConfig({
@@ -216,27 +220,28 @@ export default definePageConfig({
 ### 5. 自定义 Hooks
 
 #### useRequest - 数据请求
+
 ```typescript
-const { data, loading, error, run, refresh, mutate } = useRequest(
-  () => get('/api/users'),
-  { manual: false }
-)
+const { data, loading, error, run, refresh, mutate } = useRequest(() => get("/api/users"), { manual: false })
 ```
 
 #### useToggle - 状态切换
+
 ```typescript
 const { state, toggle, setTrue, setFalse } = useToggle(false)
 ```
 
 #### useDebounce - 防抖
+
 ```typescript
 const debouncedValue = useDebounce(searchValue, 500)
 ```
 
 #### useCountdown - 倒计时
+
 ```typescript
 const { seconds, isRunning, start, pause, reset } = useCountdown(60, {
-  onEnd: () => console.log('倒计时结束')
+  onEnd: () => console.log("倒计时结束")
 })
 ```
 
@@ -245,23 +250,32 @@ const { seconds, isRunning, start, pause, reset } = useCountdown(60, {
 40+ 实用工具函数覆盖常见场景：
 
 ```typescript
-import { 
-  debounce, throttle, deepClone, formatDate,
-  formatNumber, maskPhone, setStorage, getStorage,
-  copyToClipboard, sleep, unique, isEmpty
-} from '@/utils'
+import {
+  debounce,
+  throttle,
+  deepClone,
+  formatDate,
+  formatNumber,
+  maskPhone,
+  setStorage,
+  getStorage,
+  copyToClipboard,
+  sleep,
+  unique,
+  isEmpty
+} from "@/utils"
 
 // 防抖
-const handleSearch = debounce((keyword) => {
-  console.log('搜索:', keyword)
+const handleSearch = debounce(keyword => {
+  console.log("搜索:", keyword)
 }, 500)
 
 // 日期格式化
-const date = formatDate(new Date(), 'YYYY-MM-DD HH:mm:ss')
+const date = formatDate(new Date(), "YYYY-MM-DD HH:mm:ss")
 
 // 存储(支持过期时间)
-setStorage('key', { data: 'value' }, 3600) // 1小时后过期
-const data = getStorage('key')
+setStorage("key", { data: "value" }, 3600) // 1小时后过期
+const data = getStorage("key")
 
 // 数字格式化
 const num = formatNumber(1234567.89, 2) // "1,234,567.89"
@@ -274,7 +288,7 @@ React 错误捕获、友好的错误 UI、支持自定义处理。
 ```typescript
 import ErrorBoundary from '@/components/ErrorBoundary'
 
-<ErrorBoundary 
+<ErrorBoundary
   onError={(error, info) => {
     // 上报错误到监控平台
     console.error(error, info)
@@ -325,17 +339,18 @@ import Navbar from '@/components/Navbar'
 
 #### 项目中使用的组件
 
-| 组件名称 | 用途 | 使用位置 |
-|---------|------|---------|
-| **Button** | 按钮组件 | `src/pages/index/index.tsx`, `src/components/ErrorBoundary/index.tsx` |
-| **Flex** | 弹性布局容器 | `src/pages/index/index.tsx` |
-| **Avatar** | 头像组件 | `src/pages/index/index.tsx` |
-| **TextEllipsis** | 文本省略号 | `src/pages/index/index.tsx` |
-| **ArrowLeft** | 返回箭头图标 | `src/components/Navbar/index.tsx` |
+| 组件名称         | 用途         | 使用位置                                                              |
+| ---------------- | ------------ | --------------------------------------------------------------------- |
+| **Button**       | 按钮组件     | `src/pages/index/index.tsx`, `src/components/ErrorBoundary/index.tsx` |
+| **Flex**         | 弹性布局容器 | `src/pages/index/index.tsx`                                           |
+| **Avatar**       | 头像组件     | `src/pages/index/index.tsx`                                           |
+| **TextEllipsis** | 文本省略号   | `src/pages/index/index.tsx`                                           |
+| **ArrowLeft**    | 返回箭头图标 | `src/components/Navbar/index.tsx`                                     |
 
 #### 组件使用示例
 
 **Button 组件**
+
 ```tsx
 import { Button } from "@taroify/core"
 
@@ -345,16 +360,17 @@ import { Button } from "@taroify/core"
 ```
 
 **Flex 布局**
+
 ```tsx
 import { Flex } from "@taroify/core"
-
-<Flex justify="center" align="center" gap={10}>
+;<Flex justify="center" align="center" gap={10}>
   <div>左侧内容</div>
   <div>右侧内容</div>
 </Flex>
 ```
 
 **Avatar 头像**
+
 ```tsx
 import { Avatar } from "@taroify/core"
 
@@ -363,10 +379,10 @@ import { Avatar } from "@taroify/core"
 ```
 
 **TextEllipsis 文本省略**
+
 ```tsx
 import { TextEllipsis } from "@taroify/core"
-
-<TextEllipsis content="这是一段很长的文本，将被省略号截断" rows={2} />
+;<TextEllipsis content="这是一段很长的文本，将被省略号截断" rows={2} />
 ```
 
 #### 样式定制
@@ -376,28 +392,33 @@ Taroify 支持通过 CSS 变量定制主题。可以在全局样式中覆盖：
 ```scss
 // src/styles/base.scss
 :root {
-  --taroify-primary-color: #1890ff;     // 主色
-  --taroify-success-color: #52c41a;     // 成功色
-  --taroify-warning-color: #faad14;     // 警告色
-  --taroify-danger-color: #ff4d4f;      // 错误色
+  --taroify-primary-color: #1890ff; // 主色
+  --taroify-success-color: #52c41a; // 成功色
+  --taroify-warning-color: #faad14; // 警告色
+  --taroify-danger-color: #ff4d4f; // 错误色
 }
 ```
 
 #### 最佳实践
 
 ✅ 按需导入组件
+
 ```tsx
-import { Button, Flex } from "@taroify/core"  // 推荐
+import { Button, Flex } from "@taroify/core" // 推荐
 ```
 
 ✅ 利用 Flex 实现响应式布局
+
 ```tsx
 <Flex wrap="wrap" justify="space-between">
-  {items.map(item => <Item key={item.id} {...item} />)}
+  {items.map(item => (
+    <Item key={item.id} {...item} />
+  ))}
 </Flex>
 ```
 
 ✅ 充分利用 TypeScript 类型定义
+
 ```tsx
 import { ButtonProps } from "@taroify/core"
 
@@ -407,12 +428,12 @@ interface MyButtonProps extends ButtonProps {
 ```
 
 ✅ 创建项目特定的组件
+
 ```tsx
 // src/components/PrimaryButton/index.tsx
 import { Button, ButtonProps } from "@taroify/core"
 
-export const PrimaryButton: React.FC<ButtonProps> = props => 
-  <Button type="primary" {...props} />
+export const PrimaryButton: React.FC<ButtonProps> = props => <Button type="primary" {...props} />
 ```
 
 #### 常见问题
@@ -450,7 +471,7 @@ npm run routes:gen
 
 ```typescript
 // src/api/user.ts
-import { get, post } from '@/utils/request'
+import { get, post } from "@/utils/request"
 
 export interface User {
   id: number
@@ -462,14 +483,14 @@ export interface User {
  * 获取用户列表
  */
 export const getUserList = () => {
-  return get<User[]>('/api/users')
+  return get<User[]>("/api/users")
 }
 
 /**
  * 创建用户
  */
 export const createUser = (data: Partial<User>) => {
-  return post<User>('/api/users', data)
+  return post<User>("/api/users", data)
 }
 ```
 
@@ -477,7 +498,7 @@ export const createUser = (data: Partial<User>) => {
 
 ```typescript
 // src/store/reducers/user.ts
-import type { UserState } from '../types'
+import type { UserState } from "../types"
 
 const initialState: UserState = {
   userInfo: null,
@@ -486,9 +507,9 @@ const initialState: UserState = {
 
 export default function userReducer(state = initialState, action) {
   switch (action.type) {
-    case 'user/setUserInfo':
+    case "user/setUserInfo":
       return { ...state, userInfo: action.payload }
-    case 'user/setIsLogin':
+    case "user/setIsLogin":
       return { ...state, isLogin: action.payload }
     default:
       return state
@@ -496,13 +517,13 @@ export default function userReducer(state = initialState, action) {
 }
 
 export const userActions = {
-  setUserInfo: (userInfo) => ({ 
-    type: 'user/setUserInfo', 
-    payload: userInfo 
+  setUserInfo: userInfo => ({
+    type: "user/setUserInfo",
+    payload: userInfo
   }),
-  setIsLogin: (isLogin) => ({ 
-    type: 'user/setIsLogin', 
-    payload: isLogin 
+  setIsLogin: isLogin => ({
+    type: "user/setIsLogin",
+    payload: isLogin
   })
 }
 ```
@@ -511,21 +532,21 @@ export const userActions = {
 
 ```typescript
 // src/hooks/useAuth.ts
-import { useState, useEffect } from 'react'
-import { getStorage } from '@/utils'
-import { STORAGE_KEYS } from '@/config'
+import { useState, useEffect } from "react"
+import { getStorage } from "@/utils"
+import { STORAGE_KEYS } from "@/config"
 
 export function useAuth() {
   const [isLogin, setIsLogin] = useState(false)
   const [user, setUser] = useState(null)
-  
+
   useEffect(() => {
     const token = getStorage(STORAGE_KEYS.TOKEN)
     const userInfo = getStorage(STORAGE_KEYS.USER_INFO)
     setIsLogin(!!token)
     setUser(userInfo)
   }, [])
-  
+
   return { isLogin, user }
 }
 ```
@@ -540,14 +561,14 @@ export function useAuth() {
 // config/dev.ts - 开发环境
 export default defineConfig({
   env: {
-    API_BASE_URL: '/api'  // H5 代理地址
+    API_BASE_URL: "/api" // H5 代理地址
   }
 })
 
 // config/prod.ts - 生产环境
 export default defineConfig({
   env: {
-    API_BASE_URL: 'https://api.example.com'  // 真实 API 地址
+    API_BASE_URL: "https://api.example.com" // 真实 API 地址
   }
 })
 ```
@@ -557,18 +578,18 @@ export default defineConfig({
 ```typescript
 // src/config/index.ts
 export const API_CONFIG = {
-  baseURL: process.env.API_BASE_URL || '',
+  baseURL: process.env.API_BASE_URL || "",
   timeout: 10000
 }
 
 export const STORAGE_KEYS = {
-  TOKEN: 'token',
-  USER_INFO: 'userInfo'
+  TOKEN: "token",
+  USER_INFO: "userInfo"
 }
 
 export const ROUTER_CONFIG = {
-  LOGIN_PATH: 'pages/subpackages/login/login/index',
-  HOME_PATH: 'pages/index/index'
+  LOGIN_PATH: "pages/subpackages/login/login/index",
+  HOME_PATH: "pages/index/index"
 }
 ```
 
@@ -578,8 +599,8 @@ export const ROUTER_CONFIG = {
 // config/index.ts
 const h5ProxyList = [
   {
-    source: '/api',
-    target: 'https://dev-api.example.com'
+    source: "/api",
+    target: "https://dev-api.example.com"
   }
 ]
 ```
@@ -603,15 +624,15 @@ const h5ProxyList = [
 
 ## 📦 可用脚本
 
-| 命令 | 说明 |
-|------|------|
-| `npm run gen` | 交互式生成页面/组件/路由 |
-| `npm run routes:gen` | 生成/刷新路由文件 |
-| `npm run dev:h5` | H5 开发模式 |
-| `npm run dev:weapp` | 微信小程序开发模式 |
-| `npm run build:h5` | H5 构建 |
-| `npm run build:weapp` | 微信小程序构建 |
-| `npm run deploy:weapp` | 小程序打包上传 |
+| 命令                   | 说明                     |
+| ---------------------- | ------------------------ |
+| `npm run gen`          | 交互式生成页面/组件/路由 |
+| `npm run routes:gen`   | 生成/刷新路由文件        |
+| `npm run dev:h5`       | H5 开发模式              |
+| `npm run dev:weapp`    | 微信小程序开发模式       |
+| `npm run build:h5`     | H5 构建                  |
+| `npm run build:weapp`  | 微信小程序构建           |
+| `npm run deploy:weapp` | 小程序打包上传           |
 
 ---
 
@@ -654,6 +675,7 @@ const h5ProxyList = [
 **问题**: H5 开发时请求被 CORS 阻止
 
 **解决方案**:
+
 1. 确认 `config/dev.ts` 的 `API_BASE_URL` 为 `/api`
 2. 在 `config/index.ts` 的 `h5ProxyList` 配置正确的代理地址
 3. 重启开发服务器
@@ -663,6 +685,7 @@ const h5ProxyList = [
 **问题**: 微信开发者工具打开后显示白屏或错误
 
 **解决方案**:
+
 1. 确认 `dist` 目录存在
 2. 在微信开发者工具中启用"增强编译"
 3. 清除编译缓存重试
@@ -672,6 +695,7 @@ const h5ProxyList = [
 **问题**: 新增页面后路由没有更新
 
 **解决方案**:
+
 1. 确认页面目录包含 `index.tsx`
 2. 运行 `npm run routes:gen` 刷新路由
 3. 注意 `components` 目录会被跳过
@@ -681,6 +705,7 @@ const h5ProxyList = [
 **问题**: dispatch 后状态没有变化
 
 **解决方案**:
+
 1. 确认 reducer 正确返回新状态（不要直接修改）
 2. 检查 action type 是否正确
 3. 使用 Redux DevTools 调试状态变化
