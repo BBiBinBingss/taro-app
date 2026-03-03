@@ -2,14 +2,14 @@
  * @Author: bbibinbings
  * @Date: 2025-12-12 16:40:33
  * @LastEditors: bbibinbings
- * @LastEditTime: 2026-02-05 11:28:43
+ * @LastEditTime: 2026-02-05 15:52:57
  * @FilePath: /taro-app/src/pages/index/index.tsx
  * @Description: 首页示例
  */
 import { useMemo } from "react"
 import { View, Text } from "@tarojs/components"
 import { useLoad } from "@tarojs/taro"
-import { Button, Flex, Avatar } from "@taroify/core"
+import { Button, Flex, Avatar, TextEllipsis } from "@taroify/core"
 import { useAppDispatch, useAppSelector } from "@/store/hooks"
 import { counterActions } from "@/store"
 import { useToggle, useCountdown } from "@/hooks"
@@ -79,7 +79,11 @@ export default function Index() {
           <Flex.Item span={8}>span: 8</Flex.Item>
         </Flex>
         <Avatar style={{ background: "green" }}>N</Avatar>
-
+        <TextEllipsis
+          content="似水流年是一个人所有的一切，只有这个东西，才真正归你所有。其余的一切，都是片刻的欢娱和不幸，转眼间就已跑到那似水流年里去了。"
+          expandText="展开"
+          collapseText="收起"
+        />
         <Flex>
           <Flex.Item span={4}>span: 4</Flex.Item>
           <Flex.Item span={10} offset={4}>
