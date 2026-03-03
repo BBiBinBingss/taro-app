@@ -718,7 +718,7 @@ const h5ProxyList = [
 - [React 官方文档](https://react.dev/)
 - [Redux 官方文档](https://redux.js.org/)
 - [TypeScript 官方文档](https://www.typescriptlang.org/)
-- [Taro UI 组件库](https://taro-ui.jd.com/)
+- [Taroify 组件库](https://taroify.gitee.io/)
 
 ---
 
