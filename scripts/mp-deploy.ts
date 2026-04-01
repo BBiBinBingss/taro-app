@@ -1,4 +1,4 @@
-import { execSync } from "node:child_process"
+import { spawnSync, type SpawnSyncOptions } from "node:child_process"
 import * as fs from "node:fs"
 import * as readline from "node:readline"
 import * as path from "node:path"
@@ -9,6 +9,46 @@ type PackageManager = "npm" | "pnpm" | "yarn"
 
 type QRCodeTerminal = {
   generate: (text: string, opts?: { small?: boolean }) => void
+}
+
+type CommandResult = {
+  stdout: string
+}
+
+function needsShellExecution(command: string): boolean {
+  if (process.platform !== "win32") return false
+  return !path.isAbsolute(command) || /\.(cmd|bat)$/i.test(command)
+}
+
+function runCommand(command: string, args: string[], options: SpawnSyncOptions = {}): CommandResult {
+  const result = spawnSync(command, args, {
+    stdio: options.stdio ?? "pipe",
+    encoding: options.encoding ?? "utf8",
+    shell: options.shell ?? needsShellExecution(command),
+    ...options
+  })
+
+  if (result.error) {
+    throw result.error
+  }
+
+  if (result.status !== 0) {
+    const stderr = result.stderr ? `\n${String(result.stderr)}` : ""
+    throw new Error(`Command failed: ${command} ${args.join(" ")}${stderr}`)
+  }
+
+  return {
+    stdout: typeof result.stdout === "string" ? result.stdout : ""
+  }
+}
+
+function commandExists(command: string, args: string[] = ["--help"]): boolean {
+  try {
+    runCommand(command, args, { stdio: "ignore" })
+    return true
+  } catch {
+    return false
+  }
 }
 
 function detectPackageManager(root: string): PackageManager {
@@ -27,13 +67,11 @@ function loadQRCodeTerminal(root: string): QRCodeTerminal {
 
     try {
       if (installTool === "pnpm") {
-        execSync("pnpm add qrcode-terminal -D", { stdio: "inherit" })
+        runCommand("pnpm", ["add", "qrcode-terminal", "-D"], { stdio: "inherit", cwd: root })
       } else if (installTool === "yarn") {
-        execSync("yarn add qrcode-terminal --dev", { stdio: "inherit" })
+        runCommand("yarn", ["add", "qrcode-terminal", "--dev"], { stdio: "inherit", cwd: root })
       } else {
-        execSync("npm install qrcode-terminal --save-dev", {
-          stdio: "inherit"
-        })
+        runCommand("npm", ["install", "qrcode-terminal", "--save-dev"], { stdio: "inherit", cwd: root })
       }
 
       // 安装后尝试重新加载
@@ -82,9 +120,93 @@ function getEnvAppid(): string {
 
 const defaultAppid = getEnvAppid() || "请填写你的默认appid" // TODO: 修改为你的默认appid
 
+function getWechatDevtoolsCliCandidates(): string[] {
+  const envCli = process.env.WECHAT_DEVTOOLS_CLI?.trim()
+  const candidates = new Set<string>()
+
+  if (envCli) {
+    candidates.add(envCli)
+  }
+
+  if (process.platform === "darwin") {
+    candidates.add("/Applications/wechatwebdevtools.app/Contents/MacOS/cli")
+    candidates.add("cli")
+  }
+
+  if (process.platform === "win32") {
+    candidates.add("cli")
+    candidates.add("cli.bat")
+    candidates.add("D:/Program Files/_Develop/微信web开发者工具/cli.bat")
+    candidates.add("C:/Program Files (x86)/Tencent/微信web开发者工具/cli.bat")
+    candidates.add("C:/Program Files/Tencent/微信web开发者工具/cli.bat")
+    candidates.add("C:/Program Files (x86)/Tencent/WeChat DevTools/cli.bat")
+    candidates.add("C:/Program Files/Tencent/WeChat DevTools/cli.bat")
+  }
+
+  candidates.add("cli")
+
+  return Array.from(candidates)
+}
+
+function resolveWechatDevtoolsCli(): string {
+  for (const candidate of getWechatDevtoolsCliCandidates()) {
+    if (path.isAbsolute(candidate) && !fs.existsSync(candidate)) {
+      continue
+    }
+
+    if (commandExists(candidate)) {
+      return candidate
+    }
+  }
+
+  console.error("未检测到微信开发者工具 CLI，请先配置环境变量 WECHAT_DEVTOOLS_CLI 或将 cli 加入 PATH。")
+  process.exit(1)
+}
+
+function resolveProjectConfigPath(preferredRoot: string): string {
+  const candidates = [
+    path.join(preferredRoot, "project.config.json"),
+    path.join(projectPath, "project.config.json"),
+    path.join(projectPath, "dist", "project.config.json")
+  ]
+
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      return candidate
+    }
+  }
+
+  return path.join(preferredRoot, "project.config.json")
+}
+
+function ensureProjectConfig(targetDir: string, appid: string, version: string): string {
+  const configPath = resolveProjectConfigPath(targetDir)
+  let config: ProjectConfig = {}
+
+  if (fs.existsSync(configPath)) {
+    config = JSON.parse(fs.readFileSync(configPath, "utf8")) as ProjectConfig
+  }
+
+  config.appid = appid
+  config.version = version
+  config.compileType = config.compileType || "miniprogram"
+  config.miniprogramRoot = config.miniprogramRoot || "./"
+
+  if (!config.setting) {
+    config.setting = {}
+  }
+
+  config.setting.es6 = true
+  config.setting.enhance = true
+  config.setting.minified = true
+
+  fs.writeFileSync(configPath, JSON.stringify(config, null, 2))
+  return configPath
+}
+
 // 读取当前版本号
 function getCurrentVersion(): string {
-  const projectConfigPath = path.join(projectPath, "project.config.json")
+  const projectConfigPath = resolveProjectConfigPath(projectPath)
   if (fs.existsSync(projectConfigPath)) {
     const config = JSON.parse(fs.readFileSync(projectConfigPath, "utf8")) as ProjectConfig
     return config.version || "1.0.0"
@@ -114,60 +236,54 @@ function prompt(question: string): Promise<string> {
 
   rl.close()
 
-  // 更新 project.config.json 里的 appid 和 version，并强制启用 ES5 编译
-  const configPath = path.join(projectPath, "project.config.json")
-  if (fs.existsSync(configPath)) {
-    const config = JSON.parse(fs.readFileSync(configPath, "utf8")) as ProjectConfig
-    config.appid = appid
-    config.version = version
-
-    // 强制启用 ES5 编译选项
-    if (!config.setting) {
-      config.setting = {}
-    }
-    config.setting.es6 = true // 开启 ES6 转 ES5
-    config.setting.enhance = true // 开启增强编译
-    config.setting.minified = true // 开启代码压缩（生产环境建议开启）
-
-    fs.writeFileSync(configPath, JSON.stringify(config, null, 2))
-    console.log("已更新 project.config.json（已强制启用 ES5 编译）")
-  }
-
   // 自动检测包管理器并打包
   const pkgTool = detectPackageManager(projectPath)
   const pkgToolDisplay = pkgTool
-
-  // 自动检测微信开发者工具 CLI 路径
-  let cliCmd = "/Applications/wechatwebdevtools.app/Contents/MacOS/cli"
-  if (!fs.existsSync(cliCmd)) {
-    // 如果绝对路径不存在，尝试使用 PATH 中的 cli
-    try {
-      execSync("cli --help", { stdio: "ignore" })
-      cliCmd = "cli"
-    } catch {
-      console.error("未检测到微信开发者工具 CLI，请检查安装和环境变量！")
-      process.exit(1)
-    }
-  }
+  const cliCmd = resolveWechatDevtoolsCli()
+  const distProjectPath = path.join(projectPath, "dist")
 
   try {
     console.log(`开始打包... [使用: ${pkgTool}]`)
-    execSync(`${pkgTool} run build:weapp`, { stdio: "inherit" })
+    runCommand(pkgTool, ["run", "build:weapp"], { stdio: "inherit", cwd: projectPath })
     console.log("打包完成！")
+
+    const configPath = ensureProjectConfig(distProjectPath, appid, version)
+    console.log(`已更新 ${path.relative(projectPath, configPath)}（已启用 ES5 编译配置）`)
 
     // 上传
     console.log("开始上传...")
-    execSync(
-      `${cliCmd} upload --project ${projectPath} --appid ${appid} --version ${version} --desc "${desc}" --compile-type miniprogram --enable-es6 --enable-minify`,
+    runCommand(
+      cliCmd,
+      [
+        "upload",
+        "--project",
+        distProjectPath,
+        "--appid",
+        appid,
+        "--version",
+        version,
+        "--desc",
+        desc,
+        "--compile-type",
+        "miniprogram",
+        "--enable-es6",
+        "--enable-minify"
+      ],
       { stdio: "inherit" }
     )
     console.log("上传成功！")
 
     // 生成体验版二维码并输出 base64
     console.log("生成二维码...")
-    const previewRes = execSync(`${cliCmd} preview --project ${projectPath} --appid ${appid} --qrcode-format base64`, {
-      encoding: "utf8"
-    }) as unknown as string
+    const previewRes = runCommand(cliCmd, [
+      "preview",
+      "--project",
+      distProjectPath,
+      "--appid",
+      appid,
+      "--qrcode-format",
+      "base64"
+    ]).stdout
 
     // 解析 base64 字符串
     const match = previewRes.match(/base64,([A-Za-z0-9+/=]+)/)

@@ -9,7 +9,7 @@ const fs = require("fs")
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const path = require("path")
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { execSync } = require("child_process")
+const { spawnSync } = require("child_process")
 
 type GenType = "page" | "component"
 
@@ -34,6 +34,13 @@ type RouteGenResult = {
   subPackages: SubPackage[]
   routes: PageRouteInfo[]
 }
+
+type WriteGeneratedOptions = {
+  silentIfUnchanged?: boolean
+}
+
+const SUBPACKAGE_DIR_CANDIDATES = ["subpackages", "subPackages"] as const
+const DEFAULT_SUBPACKAGE_DIR = "subpackages"
 
 /* ========= utils ========= */
 
@@ -64,22 +71,71 @@ function toTitleCase(str: string): string {
   return str.replace(/[-_]/g, " ").replace(/\b\w/g, m => m.toUpperCase())
 }
 
+function getPathIdentity(targetPath: string): string {
+  try {
+    const realPath = fs.realpathSync.native ? fs.realpathSync.native(targetPath) : fs.realpathSync(targetPath)
+    return normalizeSlash(realPath).toLowerCase()
+  } catch {
+    return normalizeSlash(path.resolve(targetPath)).toLowerCase()
+  }
+}
+
+function getExistingSubpackageDirNames(): string[] {
+  const pagesDir = path.resolve(process.cwd(), "src/pages")
+  if (!fs.existsSync(pagesDir)) return []
+
+  const allowedNames = new Set(SUBPACKAGE_DIR_CANDIDATES.map(dirName => dirName.toLowerCase()))
+  const dirsByLowerName = new Map<string, string>()
+
+  try {
+    const entries = fs.readdirSync(pagesDir, { withFileTypes: true })
+    for (const entry of entries) {
+      if (!entry.isDirectory()) continue
+      const lowerName = entry.name.toLowerCase()
+      if (!allowedNames.has(lowerName)) continue
+      if (!dirsByLowerName.has(lowerName)) {
+        dirsByLowerName.set(lowerName, entry.name)
+      }
+    }
+  } catch {
+    return []
+  }
+
+  return Array.from(dirsByLowerName.values()).sort((a, b) => a.localeCompare(b))
+}
+
+function getPreferredSubpackageDirName(): string {
+  return getExistingSubpackageDirNames()[0] ?? DEFAULT_SUBPACKAGE_DIR
+}
+
+function writeFileIfChanged(filePath: string, content: string): boolean {
+  const nextContent = content.endsWith("\n") ? content : `${content}\n`
+
+  try {
+    if (fs.existsSync(filePath)) {
+      const prevContent = fs.readFileSync(filePath, "utf8")
+      if (prevContent === nextContent) return false
+    }
+  } catch {
+    // ignore
+  }
+
+  fs.writeFileSync(filePath, nextContent)
+  return true
+}
+
 function getSubpackageRoots(): string[] {
   const pagesDir = path.resolve(process.cwd(), "src/pages")
-  const roots: string[] = []
-
-  const addIfDir = (rel: string) => {
-    const full = path.join(pagesDir, rel)
-    try {
-      if (fs.existsSync(full) && fs.statSync(full).isDirectory()) roots.push(rel)
-    } catch {
-      // ignore
-    }
-  }
+  const rootsByKey = new Map<string, string>()
+  const visitedParents = new Set<string>()
 
   const addChildrenAsRoots = (parentRel: string) => {
     const full = path.join(pagesDir, parentRel)
     if (!fs.existsSync(full)) return
+    const parentKey = getPathIdentity(full)
+    if (visitedParents.has(parentKey)) return
+    visitedParents.add(parentKey)
+
     let entries: string[] = []
     try {
       entries = fs.readdirSync(full)
@@ -93,15 +149,18 @@ function getSubpackageRoots(): string[] {
       } catch {
         continue
       }
-      roots.push(normalizeSlash(path.join(parentRel, name)))
+
+      const root = normalizeSlash(path.join(parentRel, name))
+      const rootKey = root.toLowerCase()
+      if (!rootsByKey.has(rootKey)) {
+        rootsByKey.set(rootKey, root)
+      }
     }
   }
 
-  // 新规则分包：pages/subpackages/<pkg> 或 pages/subPackages/<pkg>
-  addIfDir("subpackages")
-  addIfDir("subPackages")
-  addChildrenAsRoots("subpackages")
-  addChildrenAsRoots("subPackages")
+  for (const dirName of getExistingSubpackageDirNames()) {
+    addChildrenAsRoots(dirName)
+  }
 
   // 兼容旧规则：pages/packageX
   if (fs.existsSync(pagesDir)) {
@@ -115,15 +174,18 @@ function getSubpackageRoots(): string[] {
       if (!name.startsWith("package")) continue
       try {
         const full = path.join(pagesDir, name)
-        if (fs.statSync(full).isDirectory()) roots.push(name)
+        if (!fs.statSync(full).isDirectory()) continue
+        const rootKey = name.toLowerCase()
+        if (!rootsByKey.has(rootKey)) {
+          rootsByKey.set(rootKey, name)
+        }
       } catch {
         continue
       }
     }
   }
 
-  // 去重 + 排序
-  return Array.from(new Set(roots)).sort((a, b) => a.localeCompare(b))
+  return Array.from(rootsByKey.values()).sort((a, b) => a.localeCompare(b))
 }
 
 function normalizePageRel(input: string): string {
@@ -138,11 +200,17 @@ function normalizePageRel(input: string): string {
 function normalizeSubRoot(input: string): string {
   let v = normalizePageRel(input)
   if (!v) return v
-  if (v.startsWith("subpackages/")) return v
-  if (v.startsWith("subPackages/")) return v
+  const preferredDir = getPreferredSubpackageDirName()
+  if (v === "subpackages" || v.startsWith("subpackages/")) {
+    const rest = v === "subpackages" ? "" : v.slice("subpackages/".length)
+    return rest ? `${preferredDir}/${rest}` : preferredDir
+  }
+  if (v === "subPackages" || v.startsWith("subPackages/")) {
+    const rest = v === "subPackages" ? "" : v.slice("subPackages/".length)
+    return rest ? `${preferredDir}/${rest}` : preferredDir
+  }
   if (v.startsWith("package")) return v
-  // 默认新建到 subpackages/<name>
-  return `subpackages/${v}`
+  return `${preferredDir}/${v}`
 }
 
 /* ========= main ========= */
@@ -283,7 +351,7 @@ function readRouteAuthFromPageConfig(configPath: string): RouteAuth | undefined 
   return (m?.[1] as RouteAuth | undefined) ?? undefined
 }
 
-function writeRoutesMetaGeneratedFile(routes: PageRouteInfo[]): void {
+function writeRoutesMetaGeneratedFile(routes: PageRouteInfo[], options: WriteGeneratedOptions = {}): boolean {
   const metaPath = path.resolve(process.cwd(), "src/routes.meta.generated.ts")
 
   const whiteList: string[] = []
@@ -312,14 +380,20 @@ export default {
 `
 
   try {
-    fs.writeFileSync(metaPath, content)
-    console.log("\n✅ 已生成 src/routes.meta.generated.ts（whiteList/protectedList）\n")
+    const changed = writeFileIfChanged(metaPath, content)
+    if (changed) {
+      console.log("\n✅ 已更新 src/routes.meta.generated.ts（whiteList/protectedList）\n")
+    } else if (!options.silentIfUnchanged) {
+      console.log("ℹ️ src/routes.meta.generated.ts 无变化")
+    }
+    return changed
   } catch (err) {
     console.error("❌ 写入 routes.meta.generated.ts 失败:", err)
+    return false
   }
 }
 
-function writeRoutesGeneratedFile(): void {
+function writeRoutesGeneratedFile(options: WriteGeneratedOptions = {}): boolean {
   const routesPath = path.resolve(process.cwd(), "src/routes.generated.ts")
   const { mainPages, subPackages, routes } = genRoutesFromPages()
 
@@ -336,23 +410,144 @@ export default {
 }
 `
 
+  let routesChanged = false
   try {
-    fs.writeFileSync(routesPath, content)
-    console.log("\n✅ 已生成 src/routes.generated.ts（pages/subPackages）\n")
+    routesChanged = writeFileIfChanged(routesPath, content)
+    if (routesChanged) {
+      console.log("\n✅ 已更新 src/routes.generated.ts（pages/subPackages）\n")
+    } else if (!options.silentIfUnchanged) {
+      console.log("ℹ️ src/routes.generated.ts 无变化")
+    }
   } catch (err) {
     console.error("❌ 写入 routes.generated.ts 失败:", err)
   }
 
-  // 同步生成路由鉴权元数据
-  writeRoutesMetaGeneratedFile(routes)
+  const metaChanged = writeRoutesMetaGeneratedFile(routes, options)
+  return routesChanged || metaChanged
 }
 
 function hasArg(name: string): boolean {
   return process.argv.slice(2).includes(name)
 }
 
+function runTaroCli(args: string[]): void {
+  const taroBin = path.resolve(process.cwd(), "node_modules", ".bin", process.platform === "win32" ? "taro.cmd" : "taro")
+  const command = fs.existsSync(taroBin) ? taroBin : "taro"
+  const result = spawnSync(command, args, {
+    stdio: "inherit",
+    shell: process.platform === "win32" && (command === "taro" || /\.(cmd|bat)$/i.test(command))
+  })
+
+  if (result.error) {
+    throw result.error
+  }
+
+  if (result.status !== 0) {
+    throw new Error(`taro ${args.join(" ")} 执行失败`)
+  }
+}
+
+function debounce(fn: (...args: any[]) => void, waitMs: number): (...args: any[]) => void {
+  let timer: NodeJS.Timeout | null = null
+
+  return (...args: any[]) => {
+    if (timer) clearTimeout(timer)
+    timer = setTimeout(() => fn(...args), waitMs)
+  }
+}
+
+function collectWatchDirs(rootDir: string): string[] {
+  const dirs: string[] = []
+
+  const walk = (currentDir: string): void => {
+    if (!fs.existsSync(currentDir)) return
+    if (path.basename(currentDir) === "components") return
+
+    dirs.push(currentDir)
+
+    let entries: Array<{ isDirectory: () => boolean; name: string }> = []
+    try {
+      entries = fs.readdirSync(currentDir, { withFileTypes: true })
+    } catch {
+      return
+    }
+
+    for (const entry of entries) {
+      if (!entry.isDirectory()) continue
+      walk(path.join(currentDir, entry.name))
+    }
+  }
+
+  walk(rootDir)
+  return dirs
+}
+
+function watchRoutes(): void {
+  const pagesDir = path.resolve(process.cwd(), "src/pages")
+  ensureDir(pagesDir)
+
+  writeRoutesGeneratedFile({ silentIfUnchanged: true })
+
+  const watchers = new Map<string, ReturnType<typeof fs.watch>>()
+
+  const scheduleRegenerate = debounce(() => {
+    const changed = writeRoutesGeneratedFile({ silentIfUnchanged: true })
+    if (changed) {
+      console.log("👀 检测到页面/路由变更，已刷新生成文件")
+    }
+  }, 120)
+
+  const refreshWatchers = () => {
+    const nextDirs = new Set(collectWatchDirs(pagesDir))
+
+    for (const [dir, watcher] of watchers) {
+      if (nextDirs.has(dir)) continue
+      watcher.close()
+      watchers.delete(dir)
+    }
+
+    for (const dir of nextDirs) {
+      if (watchers.has(dir)) continue
+
+      try {
+        const watcher = fs.watch(dir, () => {
+          refreshWatchers()
+          scheduleRegenerate()
+        })
+        watchers.set(dir, watcher)
+      } catch (err) {
+        console.warn(`⚠️ 无法监听目录: ${normalizeSlash(path.relative(process.cwd(), dir))}`, err)
+      }
+    }
+  }
+
+  refreshWatchers()
+  console.log("👀 正在持续监听 `src/pages`，路由变更将自动刷新")
+
+  const closeAll = () => {
+    for (const watcher of watchers.values()) {
+      watcher.close()
+    }
+    watchers.clear()
+  }
+
+  process.on("SIGINT", () => {
+    closeAll()
+    process.exit(0)
+  })
+
+  process.on("SIGTERM", () => {
+    closeAll()
+    process.exit(0)
+  })
+}
+
 async function main(): Promise<void> {
   if (hasArg("--routes")) {
+    if (hasArg("--watch")) {
+      watchRoutes()
+      return
+    }
     writeRoutesGeneratedFile()
     return
   }
@@ -451,7 +646,7 @@ async function main(): Promise<void> {
   /* component */
   if (type === "component") {
     try {
-      execSync(`taro gen --component ${name}`, { stdio: "inherit" })
+      runTaroCli(["gen", "--component", name])
     } catch (err) {
       console.error(`❌ 组件生成失败: ${name}`, err)
     }
