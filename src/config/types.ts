@@ -4,6 +4,9 @@
  * @Description: 配置相关的类型定义
  */
 
+/** 运行环境。 */
+export type RuntimeMode = "development" | "test" | "production"
+
 /**
  * ============ 应用配置 ============
  */
@@ -18,16 +21,41 @@ export interface EnvironmentInfo {
   isTest: boolean
   /** 是否生产环境 */
   isProd: boolean
-  /** 环境名称 */
-  env: "development" | "test" | "production"
+  /** 环境名称（兼容旧命名）。 */
+  env: RuntimeMode
+  /** 当前运行模式。 */
+  mode: RuntimeMode
+  /** 当前业务环境。 */
+  appEnv: string
+  /** 当前 Taro 平台。 */
+  taroEnv: string
   /** 是否为 H5 平台 */
   isH5: boolean
   /** 是否为微信小程序 */
   isWeapp: boolean
+  /** 是否为小程序环境（兼容别名）。 */
+  isMini: boolean
   /** 是否为支付宝小程序 */
   isAlipay: boolean
   /** 是否为百度小程序 */
   isSwan: boolean
+}
+
+/** 单个平台运行时配置。 */
+export interface PlatformRuntimeConfig {
+  /** API 根地址。 */
+  apiBaseURL: string
+  /** 静态资源根地址。 */
+  resourceURL: string
+  /** 字体或 CDN 资源地址。 */
+  fontsURL: string
+}
+
+/** 多平台配置。 */
+export interface PlatformConfig {
+  h5: PlatformRuntimeConfig
+  weapp: PlatformRuntimeConfig
+  mini: PlatformRuntimeConfig
 }
 
 /**
@@ -44,6 +72,18 @@ export interface ApiConfig {
   retryCount?: number
   /** 重试延迟(毫秒) */
   retryDelay?: number
+  /** 是否输出请求日志 */
+  enableLog?: boolean
+}
+
+/** 资源配置。 */
+export interface ResourceConfig {
+  /** 资源根地址。 */
+  baseURL: string
+  /** 静态资源根地址。 */
+  staticURL: string
+  /** 字体资源地址。 */
+  fontsURL: string
 }
 
 /**
@@ -70,6 +110,8 @@ export interface RouterConfig {
   protectedRoutes?: string[]
   /** 公开路由列表(不需要认证) */
   publicRoutes?: string[]
+  /** 是否开启全局守卫 */
+  enableGuard?: boolean
 }
 
 /**
@@ -77,7 +119,7 @@ export interface RouterConfig {
  */
 export interface AppConfig {
   /** 应用名称 */
-  appName: string
+  name: string
   /** 应用版本 */
   version: string
   /** 应用描述 */
@@ -86,6 +128,8 @@ export interface AppConfig {
   locale?: string
   /** 是否启用调试模式 */
   debug?: boolean
+  /** 是否启用小程序更新检查 */
+  enableUpdate?: boolean
   /** API 响应缓存时间(毫秒) */
   cacheTime?: number
   /** 是否启用自动保存草稿 */
@@ -122,6 +166,22 @@ export interface LogConfig {
   remote?: boolean
   /** 远程日志 URL */
   remoteUrl?: string
+}
+
+/** 模块能力开关。 */
+export interface ModuleConfig {
+  auth: {
+    /** 是否持久化用户态。 */
+    persistUser: boolean
+    /** 是否启用登录拦截。 */
+    enableGuard: boolean
+  }
+  request: {
+    /** 是否开启请求日志。 */
+    enableLog: boolean
+    /** 默认是否弹错误提示。 */
+    defaultShowError: boolean
+  }
 }
 
 /**
@@ -183,10 +243,13 @@ export interface PaginationSizes {
  */
 export interface CompleteConfig {
   env: EnvironmentInfo
+  platform?: PlatformConfig
   api: ApiConfig
+  resource?: ResourceConfig
   storage: StorageKeysConfig
   router: RouterConfig
   app: AppConfig
+  modules?: ModuleConfig
   log?: LogConfig
   proxy?: ProxyConfig[]
 }

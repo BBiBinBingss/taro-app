@@ -63,19 +63,14 @@
     "@tarojs/plugin-platform-tt": "4.1.9",
     "@tarojs/plugin-platform-weapp": "4.1.9",
     "@tarojs/react": "4.1.9",
-    "@tarojs/redux": "^2.2.10",
-    "@tarojs/redux-h5": "^2.2.10",
     "@tarojs/runtime": "4.1.9",
     "@tarojs/shared": "4.1.9",
     "@tarojs/taro": "4.1.9",
     "axios": "^1.13.2",
     "react": "^18.0.0",
     "react-dom": "^18.0.0",
-    "react-redux": "^9.2.0",
-    "redux": "^5.0.1",
-    "redux-logger": "^3.0.6",
-    "redux-thunk": "^3.1.0",
-    "tarojs-plugin-generator": "^0.0.21"
+    "tarojs-plugin-generator": "^0.0.21",
+    "zustand": "^5.0.12"
   },
   "devDependencies": {
     "@babel/core": "^7.24.4",

@@ -15,11 +15,9 @@ export default {
     ENABLE_COOKIE: '"false"'
   },
   mini: {},
-  h5: {
-    esbuild: {
-      minify: {
-        enable: false
-      }
+  vite: {
+    build: {
+      minify: false
     }
   }
 } satisfies UserConfigExport<"vite">

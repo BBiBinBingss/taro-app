@@ -22,7 +22,7 @@ import { createStyleImportPlugin } from "vite-plugin-style-import"
 process.env.SASS_QUIET_DEPS = process.env.SASS_QUIET_DEPS || "true"
 process.env.SASS_SILENCE_DEPRECATIONS = process.env.SASS_SILENCE_DEPRECATIONS || "import,global-builtin,legacy-js-api"
 
-export default defineConfig<"vite">(async (merge, { command, mode }) => {
+export default defineConfig<"vite">(async (merge, { command }) => {
   void command
 
   const h5Proxy = h5ProxyList.reduce<Record<string, any>>((acc, item) => {

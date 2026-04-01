@@ -11,7 +11,7 @@ import React, { Component } from "react"
 import { View, Text } from "@tarojs/components"
 import { Button } from "@taroify/core"
 import Taro from "@tarojs/taro"
-import type { ErrorBoundaryProps, ErrorBoundaryState } from "@/types"
+import type { ErrorBoundaryProps, ErrorBoundaryState } from "./types"
 import "./index.scss"
 
 /**

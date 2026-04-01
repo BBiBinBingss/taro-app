@@ -16,14 +16,12 @@ export default {
   },
   mini: {},
   h5: {
-    legacy: true,
-    esbuild: {
-      minify: {
-        enable: true,
-        config: {
-          target: "es5"
-        }
-      }
+    legacy: true
+  },
+  vite: {
+    build: {
+      minify: "esbuild",
+      target: "es5"
     }
   }
 } satisfies UserConfigExport<"vite">

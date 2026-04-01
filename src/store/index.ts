@@ -2,39 +2,32 @@
  * @Author: bbibinbings
  * @Date: 2025-12-24
  * @LastEditors: bbibinbings
- * @LastEditTime: 2026-02-04 00:00:00
+ * @LastEditTime: 2026-04-01 00:00:00
  * @FilePath: /taro-app/src/store/index.ts
- * @Description: Redux Store 配置中心
+ * @Description: Store 统一出口
+ *
+ * 用途：
+ * - 为业务侧提供唯一的 store 入口 `@/store`
+ * - 统一暴露模块注册能力、Hook 能力和通用类型
+ *
+ * 设计目标：
+ * 1. `src/store/modules/*.ts` 自动注册，无需手写聚合
+ * 2. 页面只从 `@/store` 引入公共能力
+ * 3. 模块私有类型按需从模块文件导入，避免中心文件无限膨胀
+ *
+ * 扩展建议：
+ * - 新增模块时只需要新增 `src/store/modules/xxx.ts`
+ * - 如果只是模块专属类型，不要回写到本文件
  */
-import { applyMiddleware, compose, createStore, type Middleware } from "redux"
-import { thunk } from "redux-thunk"
-import logger from "redux-logger"
+export * from "./modules"
+export * from "./hooks"
 
-import rootReducer from "./reducers"
-import { ENV } from "@/config"
-
-/** 中间件列表 */
-const middlewares: Middleware[] = [thunk]
-
-/** 开发环境启用 Redux Logger */
-if (ENV.isDev) {
-  middlewares.push(logger as unknown as Middleware)
-}
-
-/**
- * Redux DevTools 集成
- * 生产环境使用默认 compose
- */
-const composeEnhancers =
-  (ENV.isDev && typeof globalThis !== "undefined" && (globalThis as any).__REDUX_DEVTOOLS_EXTENSION_COMPOSE__) || compose
-
-/** 创建 Redux Store */
-const store = createStore(rootReducer, composeEnhancers(applyMiddleware(...middlewares)))
-
-export default store
-
-/** 类型导出 */
-export type { AppDispatch, RootState } from "@/types"
-
-/** Action 导出 */
-export { counterActions, counterAsyncActions } from "./reducers/counter"
+export type {
+  RootState,
+  StoreHook,
+  StoreModuleDefinition,
+  StoreModuleExports,
+  StoreModuleMap,
+  StoreSelectorOptions,
+  StoreModuleNamespaceMap
+} from "./types"

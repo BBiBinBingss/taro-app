@@ -11,7 +11,7 @@ import { View, Text } from "@tarojs/components"
 import { useEffect, useState, useMemo, useCallback, memo } from "react"
 import Taro from "@tarojs/taro"
 import ArrowLeft from "@taroify/icons/ArrowLeft"
-import type { NavbarProps } from "@/types"
+import type { NavbarProps } from "./types"
 import "./index.scss"
 
 // 常量定义

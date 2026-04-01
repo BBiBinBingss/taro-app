@@ -8,20 +8,18 @@
  */
 import { PropsWithChildren, useEffect } from "react"
 import { useLaunch } from "@tarojs/taro"
-import { Provider } from "react-redux"
-import store from "./store"
 import { initRouterGuard } from "@/router"
 import { routerGuardConfig } from "@/router/config"
 import { checkMiniProgramUpdate } from "@/hooks/useMiniProgramUpdate"
-import { APP_CONFIG, ENV } from "@/config"
+import { APP_CONFIG, ENV, MODULE_CONFIG, RESOURCE_CONFIG, ROUTER_CONFIG } from "@/config"
 import ErrorBoundary from "@/components/ErrorBoundary"
+import { userActions } from "@/store/modules/user"
 import "./app.scss"
 
 /**
  * App 根组件
  * - 初始化路由守卫
  * - 检查小程序更新
- * - 提供 Redux Store
  * - 错误边界保护
  */
 function App({ children }: PropsWithChildren) {
@@ -31,13 +29,22 @@ function App({ children }: PropsWithChildren) {
   useLaunch(() => {
     console.log(`[App] ${APP_CONFIG.name} v${APP_CONFIG.version} 启动`)
     console.log(`[App] 环境: ${ENV.mode}`)
+    console.log(`[App] 平台: ${ENV.taroEnv}`)
+    console.log(`[App] 资源地址: ${RESOURCE_CONFIG.baseURL || "(未配置)"}`)
+
+    if (MODULE_CONFIG.auth.persistUser) {
+      userActions.hydrateFromStorage()
+      console.log("[App] 用户会话恢复完成")
+    }
 
     // 初始化路由守卫
-    try {
-      initRouterGuard(routerGuardConfig)
-      console.log("[App] 路由守卫初始化成功")
-    } catch (error) {
-      console.error("[App] 路由守卫初始化失败:", error)
+    if (ROUTER_CONFIG.enableGuard) {
+      try {
+        initRouterGuard(routerGuardConfig)
+        console.log("[App] 路由守卫初始化成功")
+      } catch (error) {
+        console.error("[App] 路由守卫初始化失败:", error)
+      }
     }
 
     // 小程序更新检查
@@ -76,16 +83,14 @@ function App({ children }: PropsWithChildren) {
   }, [])
 
   return (
-    <Provider store={store}>
-      <ErrorBoundary
-        onError={(error, errorInfo) => {
-          console.error("[ErrorBoundary]", error, errorInfo)
-          // 可以在这里上报错误
-        }}
-      >
-        {children}
-      </ErrorBoundary>
-    </Provider>
+    <ErrorBoundary
+      onError={(error, errorInfo) => {
+        console.error("[ErrorBoundary]", error, errorInfo)
+        // 可以在这里上报错误
+      }}
+    >
+      {children}
+    </ErrorBoundary>
   )
 }
 

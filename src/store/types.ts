@@ -1,51 +1,59 @@
 /*
  * @Author: bbibinbings
  * @Date: 2025-12-24
- * @Description: Redux 状态类型定义（集中维护，方便在组件里获得类型提示）
+ * @Description: Store 通用类型定义
+ *
+ * 用途：
+ * - 放置所有模块共享的基础类型
+ * - 避免业务模块之间相互直接依赖实现细节
+ *
+ * 维护原则：
+ * - 通用类型放这里
+ * - 模块专属类型放回各自模块文件
  */
 
-import type { AnyAction, Dispatch, Reducer } from "redux"
-import type { ThunkDispatch } from "redux-thunk"
+import type { StoreApi, UseBoundStore } from "zustand"
+
+/** Zustand 返回的绑定 Hook 类型。 */
+export type StoreHook<TStore> = UseBoundStore<StoreApi<TStore>>
 
 /**
- * 计数器模块的状态结构
+ * 每个模块默认导出的统一结构。
+ *
+ * 约定：
+ * - `name`：模块名，建议与文件名一致
+ * - `useStore`：该模块对应的 Zustand Hook
  */
-export type CounterState = {
-  /** 当前计数值 */
-  value: number
+export interface StoreModuleDefinition<TStore> {
+  name: string
+  useStore: StoreHook<TStore>
 }
 
-/**
- * 全局 RootState（用于 useSelector 的类型提示）
- *
- * 说明：本项目用 combineReducers({ counter })，因此 RootState 结构为 { counter: CounterState }
- */
-export type RootState = {
-  counter: CounterState
+/** 模块文件的完整导出结构。 */
+export type StoreModuleExports = Record<string, unknown> & {
+  default?: StoreModuleDefinition<unknown>
 }
 
-/**
- * Counter Action 类型定义
- *
- * 使用 discriminated union 模式，方便在 reducer 中使用
- */
-export type CounterAction =
-  | { type: "counter/increment" }
-  | { type: "counter/decrement" }
-  | { type: "counter/set"; payload: number }
-  | { type: "counter/reset" }
-  | { type: "counter/incrementByAmount"; payload: number }
+/** 默认导出的模块映射表。 */
+export type StoreModuleMap = Record<string, StoreModuleDefinition<unknown>>
+
+/** 模块完整导出映射表。 */
+export type StoreModuleNamespaceMap = Record<string, StoreModuleExports>
 
 /**
- * App Dispatch 类型（Redux store 的 dispatch 类型）
+ * 全局状态类型占位。
  *
- * 用于组件中获得 dispatch 的类型提示，支持 thunk 和普通 action
+ * 当前项目采用模块分治，不强制维护一个静态 RootState 结构；
+ * 如果后续需要，也可以在业务层自行扩展精确类型。
  */
-export type AppDispatch = ThunkDispatch<RootState, unknown, AnyAction> & Dispatch<AnyAction>
+export type RootState = Record<string, unknown>
 
 /**
- * Reducer Map 类型
+ * `useStore()` 的可选配置。
  *
- * 用于自动收集 reducer 的类型提示
+ * - `shallow: true` 适用于 selector 返回对象的场景
+ * - 默认不启用浅比较，避免不必要的额外包装
  */
-export type ReducerMap = Record<string, Reducer>
+export interface StoreSelectorOptions {
+  shallow?: boolean
+}

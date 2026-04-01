@@ -10,9 +10,10 @@ import { useMemo } from "react"
 import { View, Text } from "@tarojs/components"
 import { useLoad } from "@tarojs/taro"
 import { Button, Flex, Avatar, TextEllipsis } from "@taroify/core"
-import { useAppDispatch, useAppSelector } from "@/store/hooks"
-import { counterActions } from "@/store"
-import { useToggle, useCountdown } from "@/hooks"
+import { useStore } from "@/store"
+import type { CounterStore } from "@/store/modules/counter"
+import { useToggle } from "@/hooks/useToggle"
+import { useCountdown } from "@/hooks/useCountdown"
 import Navbar from "@/components/Navbar"
 
 import "./index.scss"
@@ -29,9 +30,20 @@ const Card = ({ title, extra, children }: { title: string; extra?: string; child
 )
 
 export default function Index() {
-  // Redux
-  const dispatch = useAppDispatch()
-  const count = useAppSelector(s => s.counter.value)
+  const count = useStore<CounterStore, number>("counter", state => state.value)
+  const {
+    increment,
+    decrement,
+    reset: resetCounter
+  } = useStore<CounterStore, Pick<CounterStore, "increment" | "decrement" | "reset">>(
+    "counter",
+    state => ({
+      increment: state.increment,
+      decrement: state.decrement,
+      reset: state.reset
+    }),
+    { shallow: true }
+  )
 
   // 切换状态
   const { state: showDetails, toggle: toggleDetails } = useToggle(false)
@@ -56,18 +68,18 @@ export default function Index() {
       <Navbar title="首页" fixed background="#ffffff" color="#333" />
 
       <View className="index__content">
-        {/* Redux 示例 */}
-        <Card title="Redux 状态管理" extra="Redux">
+        {/* Zustand 示例 */}
+        <Card title="Zustand 状态管理" extra="Zustand">
           <View className="index__section">
             <Text className="index__text">当前计数: {count}</Text>
             <View className="index__row">
-              <Button size="small" color="primary" onClick={() => dispatch(counterActions.decrement())}>
+              <Button size="small" color="primary" onClick={decrement}>
                 -1
               </Button>
-              <Button size="small" color="primary" onClick={() => dispatch(counterActions.increment())}>
+              <Button size="small" color="primary" onClick={increment}>
                 +1
               </Button>
-              <Button size="small" onClick={() => dispatch(counterActions.reset())}>
+              <Button size="small" onClick={resetCounter}>
                 重置
               </Button>
             </View>

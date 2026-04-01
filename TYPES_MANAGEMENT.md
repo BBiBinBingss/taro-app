@@ -2,19 +2,17 @@
 
 ## 📋 概述
 
-所有 TypeScript 类型定义都在各自的**功能模块**中本地定义，不再集中在 `types` 目录。每个模块通过各自的 `types.ts` 文件管理自己的类型。
+所有 TypeScript 类型定义都在各自的**功能模块**中本地定义，不再保留中心化的统一类型出口。项目内部统一采用“**模块直引、类型就近定义**”的方式。
 
 ## 📁 类型定义位置
 
-| 模块          | 类型文件                  | 说明                           |
-| ------------- | ------------------------- | ------------------------------ |
-| **API**       | `src/api/types.ts`        | API 接口、数据模型、业务类型   |
-| **Hook**      | `src/hooks/types.ts`      | 自定义 Hook 的选项、返回值类型 |
-| **Component** | `src/components/types.ts` | 组件 Props、状态、事件类型     |
-| **Config**    | `src/config/types.ts`     | 应用配置、环境信息类型         |
-| **Router**    | `src/router/types.ts`     | 路由、守卫、导航相关类型       |
-| **Store**     | `src/store/types.ts`      | Redux 状态、Action 类型        |
-| **Utils**     | `src/utils/types.ts`      | 工具函数、请求相关类型         |
+- **API**：`src/api/common/types.ts`、`src/api/user/types.ts`，按业务域拆分接口类型
+- **Hook**：`src/hooks/use*.types.ts`，每个 Hook 自己维护类型
+- **Component**：`src/components/*/types.ts`，每个组件自己维护 Props / 状态
+- **Config**：`src/config/types.ts`，配置中心公共类型
+- **Router**：`src/router/types.ts`，路由与守卫类型
+- **Store**：`src/store/types.ts`，Zustand 公共类型
+- **Utils**：`src/utils/types.ts`，工具层与请求层公共类型
 
 ## 🚀 使用方式
 
@@ -22,28 +20,21 @@
 
 ```typescript
 // 在 API 模块中使用 API 类型
-import type { TodoItem, PageResponse } from "@/api/types"
+import type { TodoItem, PageResponse } from "@/api/common/types"
 
 const todos: TodoItem[] = []
 const response: PageResponse<TodoItem> = { list: [], total: 0, page: 1, pageSize: 10 }
 ```
 
-### 方式2：统一导出
+### 方式2：按模块整组导入
 
 ```typescript
-// 从 @/types 导出统一引入
-import type { TodoItem, PageResponse, NavbarProps, UseRequestResult } from "@/types"
-```
+// 导入某个业务域的类型集合
+import type * as CommonApiTypes from "@/api/common/types"
+import type * as UserApiTypes from "@/api/user/types"
 
-### 方式3：全部导入（按功能分类）
-
-```typescript
-// 导入整个模块的类型
-import type * as ApiTypes from "@/api/types"
-import type * as HookTypes from "@/hooks/types"
-
-const todo: ApiTypes.TodoItem = { ... }
-const result: HookTypes.UseRequestResult = { ... }
+const todo: CommonApiTypes.TodoItem = { ... }
+const user: UserApiTypes.UserInfo = { id: 1, username: "demo", email: "demo@example.com" }
 ```
 
 ## ✨ 优势
@@ -61,7 +52,7 @@ const result: HookTypes.UseRequestResult = { ... }
 ### 例1：添加 API 类型
 
 ```typescript
-// src/api/types.ts
+// src/api/order/types.ts
 export interface NewDataType {
   id: number
   name: string
@@ -72,7 +63,7 @@ export interface NewDataType {
 ### 例2：添加 Component 类型
 
 ```typescript
-// src/components/types.ts
+// src/components/OrderCard/types.ts
 export interface NewComponentProps {
   title: string
   onSubmit?: () => void
@@ -83,7 +74,7 @@ export interface NewComponentProps {
 ### 例3：添加 Hook 类型
 
 ```typescript
-// src/hooks/types.ts
+// src/hooks/useOrderFilter.types.ts
 export interface UseNewHookOptions {
   debounceWait?: number
   // ...
@@ -96,45 +87,56 @@ export interface UseNewHookResult {
 }
 ```
 
-## 🔄 类型导出流向
+## 🔄 类型组织方式
 
-```
-src/api/types.ts ─────┐
-src/hooks/types.ts ───┤
-src/components/types.ts ├─→ src/types/index.ts ──→ 全局导出
-src/config/types.ts ───┤
-src/router/types.ts ───┤
-src/store/types.ts ────┤
-src/utils/types.ts ────┘
+```text
+src/api/common/types.ts      → 只服务 common 业务域
+src/api/user/types.ts        → 只服务 user 业务域
+src/components/Navbar/types.ts → 只服务 Navbar 组件
+src/components/ErrorBoundary/types.ts → 只服务 ErrorBoundary 组件
+src/hooks/useRequest.types.ts → 只服务 useRequest Hook
+src/hooks/useDialog.types.ts  → 只服务 useDialog Hook
+src/config/types.ts         → 配置中心公共类型
+src/router/types.ts         → 路由公共类型
+src/store/types.ts          → Store 公共类型
+src/utils/types.ts          → 工具层公共类型
 ```
 
 ## 💡 最佳实践
 
 1. ✅ 在模块本地 `types.ts` 中定义类型
-2. ✅ 使用明确的类型名称和 JSDoc 注释
-3. ✅ 按需导入，避免通配符导入
-4. ✅ 保持类型和实现文件在同一模块
-5. ✅ 定期整理未使用的类型定义
+2. ✅ 项目内部始终从功能模块直接导入
+3. ✅ 使用明确的类型名称和 JSDoc 注释
+4. ✅ 按需导入，避免通配符导入
+5. ✅ 保持类型和实现文件在同一模块
+6. ✅ 定期整理未使用的类型定义
 
 ## 🗂️ 典型的模块结构
 
-```
+```text
 src/api/
-├── types.ts          # ← 所有 API 相关类型定义
-├── demo.ts
-├── index.ts
+├── common/
+│   ├── index.ts
+│   └── types.ts      # ← common 业务域类型
+├── user/
+│   ├── index.ts
+│   └── types.ts      # ← user 业务域类型
 └── ...
 
 src/components/
-├── types.ts          # ← 所有组件类型定义
 ├── Navbar/
+│   ├── index.tsx
+│   └── types.ts      # ← Navbar 类型定义
 ├── ErrorBoundary/
+│   ├── index.tsx
+│   └── types.ts      # ← ErrorBoundary 类型定义
 └── ...
 
 src/hooks/
-├── types.ts          # ← 所有 Hook 类型定义
 ├── useRequest.ts
-├── useToggle.ts
+├── useRequest.types.ts  # ← useRequest 类型定义
+├── useDialog.ts
+├── useDialog.types.ts   # ← useDialog 类型定义
 └── ...
 ```
 
@@ -143,11 +145,11 @@ src/hooks/
 执行以下命令查看所有类型定义：
 
 ```bash
-# 查看 API 类型
-grep -n "^export" src/api/types.ts
+# 查看 common API 类型
+grep -n "^export" src/api/common/types.ts
 
-# 查看 Hook 类型
-grep -n "^export" src/hooks/types.ts
+# 查看 user API 类型
+grep -n "^export" src/api/user/types.ts
 
 # 查看所有类型
 find src -name "types.ts" -exec grep -n "^export" {} +
@@ -155,4 +157,4 @@ find src -name "types.ts" -exec grep -n "^export" {} +
 
 ---
 
-**更新时间**: 2026-02-05
+**更新时间**: 2026-04-01

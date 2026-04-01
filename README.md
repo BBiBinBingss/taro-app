@@ -5,7 +5,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.4-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-基于 **Taro 4 + React + Vite + Redux + TypeScript**，支持微信小程序、H5、RN 多端开发，提供完整的工程化配置、自动化脚本和企业级最佳实践。
+基于 **Taro 4 + React + Vite + Zustand + TypeScript**，支持微信小程序、H5、RN 多端开发，提供完整的工程化配置、自动化脚本和企业级最佳实践。
 
 ---
 
@@ -33,7 +33,7 @@ npm install
 npm run dev:h5
 ```
 
-访问 http://localhost:10086
+访问 <http://localhost:10086>
 
 #### 微信小程序开发
 
@@ -61,45 +61,79 @@ npm run build:swan
 
 ## 📁 项目架构
 
-```
+```text
 src/
-├── api/                        # API 接口层
-│   └── demo.ts                # 示例 API 定义
+├── api/                        # API 接口层（按业务域拆分）
+│   ├── common/                # 公共接口域
+│   │   ├── index.ts           # 公共接口实现
+│   │   └── types.ts           # 公共接口类型
+│   └── user/                  # 用户接口域
+│       ├── index.ts           # 登录 / 用户信息接口
+│       └── types.ts           # 用户接口类型
 ├── assets/                     # 静态资源
 ├── components/                 # 公共组件
 │   ├── Navbar/                # 导航栏组件
 │   └── ErrorBoundary/         # 错误边界组件
 ├── config/                     # 配置文件
-│   └── index.ts               # 应用配置中心
+│   ├── index.ts               # 应用配置中心（环境 / 平台 / 模块开关）
+│   └── types.ts               # 配置类型定义
 ├── hooks/                      # 自定义 Hooks
-│   ├── index.ts               # Hooks 统一导出
-│   ├── useRequest.ts          # 数据请求 Hook
-│   ├── useToggle.ts           # 状态切换 Hook
-│   ├── useDebounce.ts         # 防抖 Hook
-│   ├── useCountdown.ts        # 倒计时 Hook
-│   └── useMiniProgramUpdate.ts # 小程序更新检查
+│   ├── useRequest/            # 数据请求 Hook
+│   │   ├── index.ts          # Hook 实现与导出
+│   │   └── types.ts          # Hook 类型
+│   ├── useToggle/            # 状态切换 Hook
+│   │   ├── index.ts          # Hook 实现与导出
+│   │   └── types.ts          # Hook 类型
+│   ├── useDebounce/          # 防抖 Hook
+│   │   ├── index.ts          # Hook 实现与导出
+│   │   └── types.ts          # Hook 类型
+│   ├── useCountdown/         # 倒计时 Hook
+│   │   ├── index.ts          # Hook 实现与导出
+│   │   └── types.ts          # Hook 类型
+│   ├── useDialog/            # 通用弹窗状态 Hook
+│   │   ├── index.ts          # Hook 实现与导出
+│   │   └── types.ts          # Hook 类型
+│   ├── useAuthAction/        # 登录态动作守卫 Hook
+│   │   ├── index.ts          # Hook 实现与导出
+│   │   └── types.ts          # Hook 类型
+│   └── useMiniProgramUpdate/ # 小程序更新检查 Hook
+│       ├── index.ts          # Hook / 工具实现导出
+│       └── types.ts          # Hook 类型
 ├── pages/                      # 页面
 │   ├── index/                 # 首页
 │   └── subpackages/           # 分包页面
 ├── router/                     # 路由系统
-│   ├── index.ts               # 路由核心逻辑 + 守卫
+│   ├── index.ts               # 路由统一出口
 │   ├── config.ts              # 路由配置
+│   ├── guard.ts               # 路由守卫与拦截
 │   └── types.ts               # 路由类型定义
-├── store/                      # Redux 状态管理
-│   ├── index.ts               # Store 配置
-│   ├── hooks.ts               # Redux Hooks
-│   ├── types.ts               # 类型定义
-│   └── reducers/              # Reducers
-│       ├── index.ts           # Reducers 合并
-│       └── counter.ts         # Counter 示例模块
+├── store/                      # Zustand 状态管理
+│   ├── index.ts               # Store 自动聚合出口
+│   ├── hooks.ts               # Zustand 辅助 Hooks
+│   ├── types.ts               # Store 类型定义
+│   └── modules/               # 功能模块 Store
+│       └── counter/           # Counter 示例模块
+│           ├── index.ts       # 模块统一入口
+│           └── types.ts       # 模块类型定义
+│       └── user/              # 用户会话基础模块
+│           ├── index.ts       # token / profile / hydrate
+│           └── types.ts       # 用户模块类型
 ├── styles/                     # 全局样式
 │   ├── base.scss              # 基础样式
+│   ├── css-vars.scss          # 全局设计令牌
 │   └── taro-ui.css            # Taro UI 样式
 ├── utils/                      # 工具函数
-│   ├── index.ts               # 工具函数统一导出
-│   ├── common.ts              # 通用工具函数
-│   ├── request.ts             # HTTP 请求封装
-│   └── env.ts                 # 环境判断
+│   ├── env.ts                 # 环境判断
+│   ├── storage.ts             # 存储工具
+│   ├── ui.ts                  # UI 反馈工具
+│   ├── url.ts                 # URL / query 工具
+│   └── request/               # 请求模块（保留目录结构）
+│       ├── index.ts           # 请求能力入口
+│       ├── types.ts           # 请求类型
+│       ├── helpers.ts         # 请求辅助方法
+│       ├── response.ts        # 响应与错误处理
+│       ├── taroRequest.ts     # Taro.request 实现
+│       └── upload.ts          # Taro.uploadFile 实现
 ├── app.config.ts              # App 配置
 ├── app.scss                   # App 样式
 └── app.tsx                    # App 入口
@@ -111,37 +145,107 @@ src/
 
 ### 1. 配置管理
 
-集中式配置管理，支持环境变量、API 配置、存储 Key、路由配置统一管理。
+集中式配置管理，支持环境变量、平台运行时配置、资源地址、模块开关、存储 Key、路由配置统一管理。
 
 ```typescript
 // src/config/index.ts
-import { ENV, API_CONFIG, STORAGE_KEYS, ROUTER_CONFIG } from "@/config"
+import { ENV, API_CONFIG, RESOURCE_CONFIG, STORAGE_KEYS, ROUTER_CONFIG, MODULE_CONFIG } from "@/config"
 
 console.log(ENV.isDev) // 是否开发环境
 console.log(API_CONFIG.baseURL) // API 基础路径
+console.log(RESOURCE_CONFIG.staticURL) // 静态资源地址
 console.log(STORAGE_KEYS.TOKEN) // 存储 Token 的键名
+console.log(MODULE_CONFIG.auth.persistUser) // 是否恢复用户会话
 ```
 
-### 2. 状态管理 (Redux)
+### 基础框架分层
 
-现代化的 Redux 架构，支持同步和异步 Action。
+- `config`：环境、平台、资源、模块开关配置中心
+- `router`：统一跳转入口 + 登录守卫
+- `store`：按功能模块自动注册的 Zustand 状态层
+- `hooks`：每个 Hook 独立导出、独立类型，避免中心文件耦合
+- `utils`：请求、存储、URL、UI 反馈等基础工具
+- `pages`：只承载业务页面组合，不承担基础设施职责
+
+### 2. 状态管理 (Zustand)
+
+按功能模块组织的 Zustand 架构，新增 `src/store/modules/*.ts` 或 `src/store/modules/<模块名>/index.ts` 后都会自动注册到 `storeModules`，无需再手写聚合文件；如果需要模块专属类型，直接从对应模块文件按需导入。
+
+#### Store 设计约定
+
+- 模块文件统一放在 `src/store/modules/`
+- 每个模块都要 `default export` 一个 `{ name, useStore }` 结构
+- 模块名建议与文件名保持一致，例如 `user.ts` 对应 `name: "user"`
+- 模块专属类型定义尽量和模块实现放在同一文件，避免中心类型文件持续膨胀
+- 页面组件优先使用统一的 `useStore()`，不要直接在页面里拼复杂的底层调用
+
+#### 推荐使用方式
+
+- 读取单个值：`useStore("user", state => state.token)`
+- 读取对象切片：`useStore("user", state => ({ token: state.token, logout: state.logout }), { shallow: true })`
+- 组件外读取快照：`getStoreState("user")`
+- 组件外读取具名导出：`getStoreExport("user", "userActions")`
+
+#### 什么时候使用 `shallow`
+
+- selector 返回基本类型时，不需要 `shallow`
+- selector 返回对象、数组、方法集合时，建议传 `{ shallow: true }`
+- 如果返回对象却不加 `shallow`，容易出现重复渲染，严重时会触发 React 的更新循环警告
 
 ```typescript
-import { useAppDispatch, useAppSelector } from '@/store/hooks'
-import { counterActions, counterAsyncActions } from '@/store'
+import { useStore } from '@/store'
+import type { CounterStore } from '@/store/modules/counter'
 
 function MyComponent() {
-  const dispatch = useAppDispatch()
-  const count = useAppSelector(s => s.counter.value)
+  const count = useStore<CounterStore, number>('counter', state => state.value)
+  const { increment, incrementAsync } = useStore<
+    CounterStore,
+    Pick<CounterStore, 'increment' | 'incrementAsync'>
+  >(
+    'counter',
+    state => ({
+      increment: state.increment,
+      incrementAsync: state.incrementAsync,
+    }),
+    { shallow: true }
+  )
 
   return (
     <View>
       <Text>{count}</Text>
-      <Button onClick={() => dispatch(counterActions.increment())}>+1</Button>
-      <Button onClick={() => dispatch(counterAsyncActions.incrementAsync(1000))}>+1 (延迟)</Button>
+      <Button onClick={increment}>+1</Button>
+      <Button onClick={() => incrementAsync(1000)}>+1 (延迟)</Button>
     </View>
   )
 }
+```
+
+#### 页面内最佳实践
+
+```typescript
+const count = useStore<CounterStore, number>("counter", state => state.value)
+
+const { increment, reset } = useStore<CounterStore, Pick<CounterStore, "increment" | "reset">>(
+  "counter",
+  state => ({
+    increment: state.increment,
+    reset: state.reset
+  }),
+  { shallow: true }
+)
+```
+
+#### 组件外最佳实践
+
+```typescript
+import { getStoreExport, getStoreState } from "@/store"
+import type { CounterStore } from "@/store/modules/counter"
+
+const counterState = getStoreState<CounterStore>("counter")
+const counterActions = getStoreExport<typeof import("@/store/modules/counter").counterActions>("counter", "counterActions")
+
+console.log(counterState.value)
+counterActions.increment()
 ```
 
 ### 3. 网络请求
@@ -150,7 +254,7 @@ function MyComponent() {
 
 ```typescript
 import { get, post, postForm, upload, download } from '@/utils/request'
-import { useRequest } from '@/hooks'
+import { useRequest } from '@/hooks/useRequest'
 
 // 方式1: 直接调用
 const fetchData = async () => {
@@ -204,7 +308,7 @@ router.tab("/pages/index/index")
 router.back()
 ```
 
-**路由守卫配置** - 在页面 `index.config.ts` 中声明：
+**路由守卫配置** - 只需要声明哪些页面需要拦截：
 
 ```typescript
 // src/pages/user/index.config.ts
@@ -216,6 +320,12 @@ export default definePageConfig({
   navigationBarTitleText: "用户页面"
 })
 ```
+
+当前路由守卫规则很简单：
+
+- 只有 `auth: "protected"` 的页面才会被拦截
+- 未声明或声明为 `public` 的页面默认直接放行
+- 命中拦截时，统一跳转到 `src/router/config.ts` 中配置的 `loginUrl`
 
 ### 5. 自定义 Hooks
 
@@ -326,8 +436,8 @@ import Navbar from '@/components/Navbar'
 - **版本**: `@taroify/core@^0.9.0`, `@taroify/icons@^0.9.0`
 - **类型**: UI 组件库 + 图标库
 - **适用平台**: H5, 微信小程序 (WeApp), 支付宝小程序 (Alipay), 头条小程序 (TT), QQ 小程序等
-- **官方文档**: https://taroify.gitee.io/
-- **GitHub**: https://github.com/taroify/taroify
+- **官方文档**: <https://taroify.gitee.io/>
+- **GitHub**: <https://github.com/taroify/taroify>
 
 #### 核心特性
 
@@ -349,7 +459,7 @@ import Navbar from '@/components/Navbar'
 
 #### 组件使用示例
 
-**Button 组件**
+#### Button 组件
 
 ```tsx
 import { Button } from "@taroify/core"
@@ -359,7 +469,7 @@ import { Button } from "@taroify/core"
 <Button type="danger" loading>加载中...</Button>
 ```
 
-**Flex 布局**
+#### Flex 布局
 
 ```tsx
 import { Flex } from "@taroify/core"
@@ -369,7 +479,7 @@ import { Flex } from "@taroify/core"
 </Flex>
 ```
 
-**Avatar 头像**
+#### Avatar 头像
 
 ```tsx
 import { Avatar } from "@taroify/core"
@@ -378,7 +488,7 @@ import { Avatar } from "@taroify/core"
 <Avatar src={imageUrl} shape="round" />
 ```
 
-**TextEllipsis 文本省略**
+#### TextEllipsis 文本省略
 
 ```tsx
 import { TextEllipsis } from "@taroify/core"
@@ -470,62 +580,127 @@ npm run routes:gen
 ### 新增 API
 
 ```typescript
-// src/api/user.ts
+// src/api/user/index.ts
 import { get, post } from "@/utils/request"
+import type { UserInfo } from "./types"
 
-export interface User {
-  id: number
-  name: string
-  email: string
-}
+export interface UserListItem extends UserInfo {}
 
 /**
  * 获取用户列表
  */
 export const getUserList = () => {
-  return get<User[]>("/api/users")
+  return get<UserListItem[]>("/api/users")
 }
 
 /**
  * 创建用户
  */
-export const createUser = (data: Partial<User>) => {
-  return post<User>("/api/users", data)
+export const createUser = (data: Partial<UserListItem>) => {
+  return post<UserListItem>("/api/users", data)
 }
 ```
 
-### 新增 Redux 模块
+- 推荐新增方式：`src/api/<业务域>/index.ts + types.ts`
+- 页面与业务模块直接从对应业务域导入，例如 `@/api/user`、`@/api/common`
+- API 目录保持按业务域拆分，不再保留额外的单文件示例兼容层
+
+### 新增 Zustand 模块
 
 ```typescript
-// src/store/reducers/user.ts
-import type { UserState } from "../types"
+// src/store/modules/user/index.ts
+import { create } from "zustand"
+import type { StoreModuleDefinition } from "../types"
 
-const initialState: UserState = {
+type UserStore = {
+  userInfo: UserInfo | null
+  isLogin: boolean
+  setUserInfo: (userInfo: UserInfo | null) => void
+  setLogin: (isLogin: boolean) => void
+}
+
+export const useUserStore = create<UserStore>(set => ({
   userInfo: null,
-  isLogin: false
+  isLogin: false,
+  setUserInfo: userInfo => set({ userInfo }),
+  setLogin: isLogin => set({ isLogin })
+}))
+
+const userStore: StoreModuleDefinition<UserStore> = {
+  name: "user",
+  useStore: useUserStore
 }
 
-export default function userReducer(state = initialState, action) {
-  switch (action.type) {
-    case "user/setUserInfo":
-      return { ...state, userInfo: action.payload }
-    case "user/setIsLogin":
-      return { ...state, isLogin: action.payload }
-    default:
-      return state
-  }
+export default userStore
+```
+
+新增后无需修改 `src/store/modules/index.ts`；运行时会自动发现 `user` 模块，可直接使用 `useStore<UserStore>("user", ...)`、`storeModules.user` 或 `getStoreModule("user")`。
+
+#### 新增模块模板说明
+
+- 推荐一个模块只保留 `index.ts` 和 `types.ts`
+- `types.ts`：放模块专属类型定义
+- `index.ts`：放 Zustand store、actions、便捷 hooks 和默认导出
+- `default export`：给自动注册中心识别
+- 模块简单时不要过度拆分，优先保证可读性
+
+#### 推荐模板
+
+```typescript
+// src/store/modules/user/types.ts
+export interface UserState {
+  token: string | null
+  userInfo: UserInfo | null
 }
+
+export interface UserActions {
+  setToken: (token: string | null) => void
+  setUserInfo: (userInfo: UserInfo | null) => void
+  clear: () => void
+}
+
+export type UserStore = UserState & UserActions
+```
+
+```typescript
+// src/store/modules/user/index.ts
+import { create } from "zustand"
+import type { StoreModuleDefinition } from "../types"
+import type { UserStore } from "./types"
+
+const initialState = {
+  token: null,
+  userInfo: null
+}
+
+export const useUserStore = create<UserStore>(set => ({
+  ...initialState,
+  setToken: token => set({ token }),
+  setUserInfo: userInfo => set({ userInfo }),
+  clear: () => set(initialState)
+}))
 
 export const userActions = {
-  setUserInfo: userInfo => ({
-    type: "user/setUserInfo",
-    payload: userInfo
-  }),
-  setIsLogin: isLogin => ({
-    type: "user/setIsLogin",
-    payload: isLogin
-  })
+  setToken: (token: string | null) => useUserStore.getState().setToken(token),
+  setUserInfo: (userInfo: UserInfo | null) => useUserStore.getState().setUserInfo(userInfo),
+  clear: () => useUserStore.getState().clear()
 }
+
+const userStore: StoreModuleDefinition<UserStore> = {
+  name: "user",
+  useStore: useUserStore
+}
+
+export default userStore
+```
+
+#### 新增模块后的使用示例
+
+```typescript
+import { useStore } from "@/store"
+import type { UserStore } from "@/store/modules/user"
+
+const token = useStore<UserStore, string | null>("user", state => state.token)
 ```
 
 ### 新增 Hook
@@ -650,7 +825,7 @@ const h5ProxyList = [
 - ✅ 使用 `memo` 避免不必要的重渲染
 - ✅ 使用 `useMemo` 和 `useCallback` 缓存计算和函数
 - ✅ 懒加载路由和组件
-- ✅ 合理使用 Redux 状态，避免过度使用
+- ✅ 合理使用 Zustand 状态，优先按功能模块拆分
 
 ### 错误处理
 
@@ -700,15 +875,15 @@ const h5ProxyList = [
 2. 运行 `npm run routes:gen` 刷新路由
 3. 注意 `components` 目录会被跳过
 
-### Redux 状态未更新
+### Zustand 状态未更新
 
-**问题**: dispatch 后状态没有变化
+**问题**: 调用 store 方法后状态没有变化
 
 **解决方案**:
 
-1. 确认 reducer 正确返回新状态（不要直接修改）
-2. 检查 action type 是否正确
-3. 使用 Redux DevTools 调试状态变化
+1. 确认 `set(...)` 正确返回了新的状态片段
+2. 检查是否从正确的模块读取，例如 `storeModules.user`
+3. 优先使用 selector 订阅单个字段，避免误判渲染问题
 
 ---
 
@@ -716,7 +891,7 @@ const h5ProxyList = [
 
 - [Taro 官方文档](https://taro-docs.jd.com/)
 - [React 官方文档](https://react.dev/)
-- [Redux 官方文档](https://redux.js.org/)
+- [Zustand 官方文档](https://zustand.docs.pmnd.rs/)
 - [TypeScript 官方文档](https://www.typescriptlang.org/)
 - [Taroify 组件库](https://taroify.gitee.io/)
 
@@ -728,9 +903,7 @@ const h5ProxyList = [
 
 - `@tarojs/taro`: ^4.1.9 - Taro 框架核心
 - `react`: ^18.0.0 - React 框架
-- `react-redux`: ^9.2.0 - React Redux 绑定
-- `redux`: ^5.0.1 - Redux 状态管理
-- `redux-thunk`: ^3.1.0 - 异步 Action 支持
+- `zustand`: ^5.0.12 - 轻量状态管理
 - `axios`: ^1.13.2 - HTTP 请求库
 - `taro-ui`: ^3.1.0 - Taro UI 组件库
 
@@ -746,7 +919,7 @@ const h5ProxyList = [
 
 ## 🚀 后续优化方向
 
-- [ ] 接入 Redux Toolkit 简化 Redux 代码
+- [ ] 补充 Zustand 持久化与中间件示例
 - [ ] 添加单元测试和 E2E 测试覆盖
 - [ ] 集成错误监控和性能监控（Sentry）
 - [ ] 添加国际化支持 (i18n)
