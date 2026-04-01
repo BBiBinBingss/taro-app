@@ -18,14 +18,11 @@ interface SubPackage {
   pages: string[]
 }
 
-type RouteAuth = "public" | "protected"
+type RouteAuth = "protected"
 
 type PageRouteInfo = {
-  /** 形如：pages/index/index、pages/subpackages/login/login/index */
   route: string
-  /** 页面目录相对 src/pages 的路径（不含 pages/ 前缀） */
   pageDirRel: string
-  /** 页面 index.config.ts 的绝对路径 */
   configPath: string
 }
 
@@ -278,7 +275,6 @@ function genRoutesFromPages(): RouteGenResult {
     const top = segments[0] ?? ""
 
     const entryInDir = pageDirRel ? `${pageDirRel}/index` : "index"
-
     const configPath = path.join(pagesDir, pageDirRel, "index.config.ts")
 
     // 新规则：pages/subpackages/<pkg>/** 作为分包
@@ -339,6 +335,7 @@ function genRoutesFromPages(): RouteGenResult {
 
 function readRouteAuthFromPageConfig(configPath: string): RouteAuth | undefined {
   if (!fs.existsSync(configPath)) return
+
   let content = ""
   try {
     content = fs.readFileSync(configPath, "utf8")
@@ -346,35 +343,33 @@ function readRouteAuthFromPageConfig(configPath: string): RouteAuth | undefined 
     return
   }
 
-  // 仅解析简单声明：export const routeMeta = { auth: "public" | "protected" }
-  const m = content.match(/\bauth\s*:\s*["'](public|protected)["']/)
-  return (m?.[1] as RouteAuth | undefined) ?? undefined
+  const routeMetaMatch = content.match(/export\s+const\s+routeMeta\s*=\s*\{([\s\S]*?)\}/)
+  const routeMetaBody = routeMetaMatch?.[1]
+  if (!routeMetaBody) return
+
+  const authMatch = routeMetaBody.match(/\bauth\s*:\s*["'](protected)["'](?:\s+as\s+const)?/)
+  return (authMatch?.[1] as RouteAuth | undefined) ?? undefined
 }
 
 function writeRoutesMetaGeneratedFile(routes: PageRouteInfo[], options: WriteGeneratedOptions = {}): boolean {
   const metaPath = path.resolve(process.cwd(), "src/routes.meta.generated.ts")
-
-  const whiteList: string[] = []
   const protectedList: string[] = []
 
-  for (const r of routes) {
-    const auth = readRouteAuthFromPageConfig(r.configPath)
-    if (auth === "public") whiteList.push(r.route)
-    if (auth === "protected") protectedList.push(r.route)
+  for (const routeInfo of routes) {
+    const auth = readRouteAuthFromPageConfig(routeInfo.configPath)
+    if (auth === "protected") {
+      protectedList.push(routeInfo.route)
+    }
   }
 
-  whiteList.sort()
   protectedList.sort()
 
   const content = `/* eslint-disable */
 // 此文件由 scripts/gen.ts 自动生成，请勿手动修改。
 
-export const whiteList: string[] = ${JSON.stringify(whiteList, null, 2)}
-
 export const protectedList: string[] = ${JSON.stringify(protectedList, null, 2)}
 
 export default {
-  whiteList,
   protectedList
 }
 `
@@ -382,7 +377,7 @@ export default {
   try {
     const changed = writeFileIfChanged(metaPath, content)
     if (changed) {
-      console.log("\n✅ 已更新 src/routes.meta.generated.ts（whiteList/protectedList）\n")
+      console.log("\n✅ 已更新 src/routes.meta.generated.ts（protectedList）\n")
     } else if (!options.silentIfUnchanged) {
       console.log("ℹ️ src/routes.meta.generated.ts 无变化")
     }
